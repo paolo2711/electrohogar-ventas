@@ -3,13 +3,13 @@ from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
-from django.db.models import F, Q
+from django.db.models import Count, F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import MovimientoForm
-from .models import MovimientoStock, Producto
+from .models import Categoria, MovimientoStock, Producto
 from .servicios import ajustar_a_conteo, registrar_movimiento
 
 POR_PEDIR = Q(stock_actual__lte=F('stock_minimo'))
@@ -31,17 +31,22 @@ def kardex(producto, cuantos=15):
 def pantalla(request, producto=None, form=None, status=200):
     q = request.GET.get('q', '').strip()
     ver = request.GET.get('ver', '')
+    cat = int(request.GET['cat']) if request.GET.get('cat', '').isdigit() else None
     activos = Producto.objects.filter(activo=True)
     lista = activos.select_related('categoria')
     if ver == 'pedir':
         lista = lista.filter(POR_PEDIR)
+    if cat:
+        lista = lista.filter(categoria_id=cat)
     if q:
         lista = lista.filter(Q(codigo__icontains=q) | Q(nombre__icontains=q) |
                              Q(marca__icontains=q) | Q(modelo__icontains=q))
     if producto is None and request.GET.get('p', '').isdigit():
         producto = activos.filter(pk=request.GET['p']).first()
     return render(request, 'inventario/productos.html', {
-        'q': q, 'ver': ver,
+        'q': q, 'ver': ver, 'cat': cat,
+        'categorias': Categoria.objects.annotate(n=Count('productos', filter=Q(productos__activo=True)))
+                                       .filter(n__gt=0),
         'productos': lista.order_by('codigo'),
         'total_activos': activos.count(),
         'total_por_pedir': activos.filter(POR_PEDIR).count(),
@@ -76,5 +81,5 @@ def movimiento(request, producto_id):
     else:
         messages.warning(request, f'El conteo de {producto} coincide con el sistema; no se registró nada.')
 
-    filtros = {k: v for k, v in (('q', request.GET.get('q', '')), ('ver', request.GET.get('ver', ''))) if v}
+    filtros = {k: request.GET.get(k, '') for k in ('q', 'ver', 'cat') if request.GET.get(k, '')}
     return redirect(reverse('inventario:productos') + '?' + urlencode({**filtros, 'p': producto.pk}))

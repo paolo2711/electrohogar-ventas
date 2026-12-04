@@ -5,15 +5,22 @@
 {% block estilos %}<link rel="stylesheet" href="{% static 'css/entrar.css' %}">{% endblock %}
 
 {% block contenido %}
-<div class="entrar">
-  <header class="entrar__tienda">
+<div class="entrar tarjeta">
+  <aside class="entrar__marca">
+    <span class="logo logo--grande" aria-hidden="true"><span class="icono">bolt</span></span>
     <p class="entrar__nombre">ElectroHogar Delgado</p>
-    <p class="suave">Electrodomésticos y línea blanca, San Miguel</p>
-  </header>
+    <p class="entrar__lema">Electrodomésticos y línea blanca, San Miguel</p>
+    <ul class="entrar__puntos">
+      <li>Cobra en segundos con atajos de teclado</li>
+      <li>Stock al día con cada venta</li>
+      <li>Cuadre de caja y ventas del día</li>
+    </ul>
+  </aside>
 
   <form method="post" class="entrar__hoja">
     {% csrf_token %}
     <h1>Entrar a caja</h1>
+    <p class="suave entrar__hola">Qué bueno verte de nuevo. Ingresa con tu usuario.</p>
 
     {% if form.non_field_errors %}
     <p class="mensaje mensaje--falla">Usuario o clave incorrectos. Revisa las mayúsculas y vuelve a intentar.</p>

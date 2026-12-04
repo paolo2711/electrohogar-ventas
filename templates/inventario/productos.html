@@ -11,15 +11,23 @@
   <section aria-label="Productos">
     <div class="almacen__cabeza">
       <nav class="filtro" aria-label="Qué productos ver">
-        <a href="{{ base }}?{% if q %}q={{ q|urlencode }}{% endif %}" {% if ver != 'pedir' %}aria-current="true"{% endif %}>Todos <span class="cifra">{{ total_activos }}</span></a>
-        <a href="{{ base }}?ver=pedir{% if q %}&q={{ q|urlencode }}{% endif %}" {% if ver == 'pedir' %}aria-current="true"{% endif %}>Por pedir <span class="cifra">{{ total_por_pedir }}</span></a>
+        <a href="{{ base }}?{% if q %}q={{ q|urlencode }}{% endif %}{% if cat %}&cat={{ cat }}{% endif %}" {% if ver != 'pedir' %}aria-current="true"{% endif %}>Todos <span class="cifra">{{ total_activos }}</span></a>
+        <a href="{{ base }}?ver=pedir{% if q %}&q={{ q|urlencode }}{% endif %}{% if cat %}&cat={{ cat }}{% endif %}" {% if ver == 'pedir' %}aria-current="true"{% endif %}>Por pedir <span class="cifra">{{ total_por_pedir }}</span></a>
       </nav>
       <form method="get" action="{{ base }}" class="buscar" role="search">
         {% if ver %}<input type="hidden" name="ver" value="{{ ver }}">{% endif %}
+        {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
         <label for="q" class="oculto">Buscar producto</label>
         <input class="campo" id="q" name="q" value="{{ q }}" placeholder="Buscar por código, nombre o marca" autocomplete="off">
       </form>
     </div>
+
+    <nav class="fichas" aria-label="Categorías">
+      <a class="ficha" href="{{ base }}?{% if ver %}ver={{ ver }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}" {% if not cat %}aria-current="true"{% endif %}>Todas</a>
+      {% for c in categorias %}
+      <a class="ficha" href="{{ base }}?{% if ver %}ver={{ ver }}&{% endif %}cat={{ c.pk }}{% if q %}&q={{ q|urlencode }}{% endif %}" {% if c.pk == cat %}aria-current="true"{% endif %}><span class="icono" aria-hidden="true">{{ c|icono }}</span> {{ c.nombre }}</a>
+      {% endfor %}
+    </nav>
 
     {% if productos %}
     <table class="tabla">
@@ -30,12 +38,17 @@
         {% for p in productos %}
         <tr {% if p.pk == producto.pk %}class="elegido" aria-current="true"{% endif %}>
           <td class="cifra suave">{{ p.codigo }}</td>
-          <td><a class="almacen__ver" href="{{ base }}?{% if ver %}ver={{ ver }}&{% endif %}{% if q %}q={{ q|urlencode }}&{% endif %}p={{ p.pk }}"><strong>{{ p.nombre }}</strong> <span class="suave">{{ p.marca }} {{ p.modelo }}</span></a></td>
+          <td>
+            <a class="almacen__ver producto" href="{{ base }}?{% if ver %}ver={{ ver }}&{% endif %}{% if cat %}cat={{ cat }}&{% endif %}{% if q %}q={{ q|urlencode }}&{% endif %}p={{ p.pk }}">
+              <span class="miniatura" style="--tono: {{ p.categoria|tono }}">{% if p.imagen %}<img src="{{ p.imagen.url }}" alt="">{% else %}<span class="icono" aria-hidden="true">{{ p.categoria|icono }}</span>{% endif %}</span>
+              <span><strong>{{ p.nombre }}</strong> <span class="suave">{{ p.marca }} {{ p.modelo }}</span></span>
+            </a>
+          </td>
           <td class="suave">{{ p.categoria }}</td>
           <td class="num">
-            {% if p.stock_actual == 0 %}<span class="falla">Agotado</span>
-            {% elif p.bajo_minimo %}<span class="aviso">{{ p.stock_actual }}</span>
-            {% else %}{{ p.stock_actual }}{% endif %}
+            {% if p.stock_actual == 0 %}<span class="insignia insignia--falla">Agotado</span>
+            {% elif p.bajo_minimo %}<span class="insignia insignia--aviso">{{ p.stock_actual }}</span>
+            {% else %}<span class="insignia insignia--bien">{{ p.stock_actual }}</span>{% endif %}
           </td>
           <td class="num suave">{{ p.stock_minimo }}</td>
         </tr>
@@ -50,9 +63,10 @@
     <p class="almacen__nota suave">Los productos nuevos, los precios y el mínimo se cambian en <a href="{% url 'admin:inventario_producto_changelist' %}">Administración</a>.</p>
   </section>
 
-  <aside class="kardex" aria-label="Kárdex del producto">
+  <aside class="kardex tarjeta" aria-label="Kárdex del producto">
     {% if producto %}
     <header class="kardex__cabeza">
+      <span class="miniatura miniatura--grande" style="--tono: {{ producto.categoria|tono }}">{% if producto.imagen %}<img src="{{ producto.imagen.url }}" alt="">{% else %}<span class="icono" aria-hidden="true">{{ producto.categoria|icono }}</span>{% endif %}</span>
       <p class="kardex__rotulo suave">Kárdex · <span class="cifra">{{ producto.codigo }}</span></p>
       <h2>{{ producto.nombre }}</h2>
       <p class="suave">{{ producto.marca }} {{ producto.modelo }} · {{ producto.categoria }}</p>
@@ -107,7 +121,10 @@
       </tbody>
     </table>
     {% else %}
-    <p class="kardex__vacio suave">Elige un producto de la lista para ver su kárdex y registrar lo que llegó o lo que se contó.</p>
+    <div class="kardex__vacio">
+      <p><span class="icono icono--grande" aria-hidden="true">inventory_2</span></p>
+      <p class="suave">Elige un producto de la lista para ver su kárdex y registrar lo que llegó o lo que se contó.</p>
+    </div>
     {% endif %}
   </aside>
 

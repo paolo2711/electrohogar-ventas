@@ -6,26 +6,31 @@
   align-items: start;
 }
 
+.boleta-lista { margin: 0 0 var(--e4); }
+.boleta-lista .boton { min-height: 48px; }
 .buscar { margin-bottom: var(--e4); }
-.campo--grande { min-height: 56px; font-size: 18px; }
+.campo--grande { font-size: 18px; }
 
 .productos .tabla td strong { font-weight: 700; }
 .productos .accion { width: 1%; padding-block: var(--e1); }
-.productos .agregar { min-height: 40px; }
+/* Botón tonal */
+.productos .agregar { white-space: nowrap; padding: 0 var(--e4); color: var(--sello-oscuro); border-color: transparent; background: var(--sello-claro); }
+.productos .agregar:hover { box-shadow: var(--sombra); }
+.productos .agregar[disabled] { background: rgba(31, 31, 31, .1); color: rgba(31, 31, 31, .4); box-shadow: none; }
 .vacio { padding: var(--e6) 0; color: var(--tinta-suave); }
 
-/* El talonario: la única caja de la pantalla, con renglones punteados y el total bajo una línea de tinta */
+/* El talonario: la hoja de la venta, con renglones punteados y el total al pie */
 .talonario {
-  position: sticky; top: var(--e5);
+  position: sticky; top: 88px;
   display: flex; flex-direction: column;
-  max-height: calc(100vh - 56px - 2 * var(--e5));
-  background: var(--hoja);
-  border: 1px solid var(--renglon);
-  border-radius: var(--esquina);
+  max-height: calc(100vh - 64px - 2 * var(--e5));
+  overflow: hidden;
 }
-.talonario__cabeza { padding: var(--e4) var(--e5); border-bottom: 1px dashed var(--renglon); }
+.talonario__cabeza { padding: var(--e4) var(--e5); border-bottom: 1px dashed var(--renglon); background: var(--hoja-tenue); }
 .talonario__cabeza p { margin: var(--e1) 0 0; font-size: 14px; }
-.talonario__vacio { padding: var(--e6) var(--e5); margin: 0; }
+.talonario__vacio { padding: var(--e6) var(--e5); text-align: center; }
+.talonario__vacio p { margin: 0; }
+.talonario__vacio .icono { margin-bottom: var(--e2); }
 
 .renglones { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
 .renglon {
@@ -37,14 +42,14 @@
 .renglon__que span { font-size: 14px; }
 .renglon__monto { font-weight: 700; align-self: start; }
 .renglon__cambiar { grid-column: 1 / -1; display: flex; gap: var(--e2); }
-.boton--chico { min-height: 32px; min-width: 32px; padding: 0 var(--e2); font-weight: 400; }
-.boton--texto { margin-left: auto; border-color: transparent; color: var(--tinta-suave); text-decoration: underline; }
+.boton--chico { min-height: 32px; min-width: 32px; padding: 0 var(--e2); }
+.boton--texto { margin-left: auto; border-color: transparent; box-shadow: none; background: transparent; color: var(--tinta-suave); text-decoration: underline; }
 
-.talonario__pie { margin-top: auto; padding: var(--e4) var(--e5) var(--e5); border-top: 1px solid var(--tinta); }
+.talonario__pie { margin-top: auto; padding: var(--e4) var(--e5) var(--e5); border-top: 1px solid var(--renglon); }
 .total { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e3); margin-bottom: var(--e4); white-space: nowrap; }
 .total span { color: var(--tinta-suave); }
-.total strong { font-size: 36px; line-height: 1; }
-.cobrar { width: 100%; font-size: 18px; }
+.total strong { font-size: 32px; line-height: 1; }
+.cobrar { width: 100%; font-size: 16px; }
 
 @media (max-width: 900px) {
   .caja { grid-template-columns: 1fr; }

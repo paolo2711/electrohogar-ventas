@@ -4,6 +4,12 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Rediseño de toda la interfaz según Material Design 3: barra de aplicación superior, tarjetas con elevación, tablas de datos, chips de filtro, botones y campos Material, insignias de stock y un login con panel de marca. Tipografía Roboto. Sigue siendo CSS propio y las mismas pantallas por rol.
+- Los iconos son Material Symbols de Google.
+- Cada producto muestra su foto o, si no tiene, el icono de su categoría, en la venta y en el inventario.
+
 ### Corregido
 
 - Faltaban las variables `--tinta` y `--tinta-suave` desde el cambio de paleta; una prueba revisa ahora que toda variable usada esté definida (#64).
@@ -12,6 +18,9 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 
 ### Agregado
 
+- Panel del gerente (`/panel/`): lo cobrado hoy contra ayer, número de ventas, ticket promedio, ganancia estimada, gráfico de los últimos 7 días, lo más vendido de la semana, productos por pedir y últimas ventas.
+- Boleta imprimible por venta (`/ventas/<n>/boleta/`) con la operación gravada y el IGV separados. El cajero la ve al cobrar y el gerente desde las ventas del día. No reemplaza a la boleta electrónica de SUNAT.
+- Filtro por categoría en la pantalla de venta y en productos y stock, que se conserva al agregar productos o registrar movimientos.
 - Simulaciones reproducibles (`docs/simulaciones/simular.py`): ocho escenarios sobre una base aparte, con captura de cada pantalla. La base SQLite se puede elegir con `DJANGO_SQLITE`.
 
 ## [0.2.1] - 2026-11-18

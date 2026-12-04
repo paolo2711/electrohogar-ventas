@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static caja %}
+
+{% block titulo %}Boleta {{ venta.pk|stringformat:"04d" }} · ElectroHogar Ventas{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/boleta.css' %}">{% endblock %}
+
+{% block contenido %}
+<div class="acciones no-imprimir">
+  <button class="boton boton--principal" type="button" onclick="window.print()"><span class="icono" aria-hidden="true">print</span> Imprimir boleta</button>
+  <a class="boton" href="javascript:history.back()"><span class="icono" aria-hidden="true">arrow_back</span> Volver</a>
+</div>
+
+<article class="boleta tarjeta">
+  <header class="boleta__cabeza">
+    <p class="boleta__tienda">ElectroHogar Delgado</p>
+    <p class="suave">Electrodomésticos y línea blanca<br>San Miguel, Lima</p>
+    <p class="boleta__numero cifra">Boleta de venta N.º {{ venta.pk|stringformat:"04d" }}</p>
+    {% if venta.estado == 'anulada' %}<p class="boleta__sello">ANULADA</p>{% endif %}
+  </header>
+
+  <dl class="boleta__datos">
+    <div><dt>Fecha</dt><dd class="cifra">{{ venta.fecha|date:"d/m/Y H:i" }}</dd></div>
+    <div><dt>Atendió</dt><dd>{{ venta.cajero.get_full_name|default:venta.cajero.username }}</dd></div>
+  </dl>
+
+  <table class="boleta__detalle">
+    <thead><tr><th>Cant.</th><th>Descripción</th><th class="num">P. unit.</th><th class="num">Importe</th></tr></thead>
+    <tbody>
+      {% for d in detalles %}
+      <tr>
+        <td class="cifra">{{ d.cantidad }}</td>
+        <td>{{ d.producto.nombre }} <span class="suave">{{ d.producto.marca }} {{ d.producto.modelo }}</span></td>
+        <td class="num">{{ d.precio_unitario|soles }}</td>
+        <td class="num">{{ d.subtotal|soles }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <dl class="boleta__totales">
+    <div><dt>Op. gravada</dt><dd class="cifra">{{ base|soles }}</dd></div>
+    <div><dt>IGV (18 %)</dt><dd class="cifra">{{ igv|soles }}</dd></div>
+    <div class="boleta__total"><dt>Total</dt><dd class="cifra">{{ venta.total|soles }}</dd></div>
+  </dl>
+
+  {% if venta.estado == 'anulada' %}
+  <p class="falla">Anulada por {{ venta.anulada_por.get_full_name|default:venta.anulada_por.username }}: {{ venta.motivo_anulacion }}</p>
+  {% endif %}
+
+  <footer class="boleta__pie suave">
+    <p>Gracias por su compra.</p>
+    <p>Comprobante interno del sistema de ventas. No reemplaza a la boleta electrónica de SUNAT.</p>
+  </footer>
+</article>
+{% endblock %}

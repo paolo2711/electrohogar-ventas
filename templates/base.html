@@ -6,23 +6,28 @@
   <title>{% block titulo %}ElectroHogar Ventas{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block">
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
   {% block estilos %}{% endblock %}
 </head>
 <body>
   {% if user.is_authenticated %}
   <header class="barra">
-    <a class="barra__tienda" href="/">ElectroHogar Delgado</a>
+    <a class="barra__tienda" href="/">
+      <span class="logo" aria-hidden="true"><span class="icono">bolt</span></span>
+      ElectroHogar Delgado
+    </a>
     {% with vista=request.resolver_match.view_name %}
     <nav aria-label="Pantallas">
-      {% if perms.ventas.change_venta %}<a href="{% url 'ventas:del_dia' %}" {% if vista == 'ventas:del_dia' %}aria-current="page"{% endif %}>Ventas del día</a>{% endif %}
-      {% if perms.ventas.add_venta %}<a href="{% url 'ventas:venta' %}" {% if vista == 'ventas:venta' %}aria-current="page"{% endif %}>Venta</a>{% endif %}
-      {% if perms.inventario.view_movimientostock %}<a href="{% url 'inventario:productos' %}" {% if vista == 'inventario:productos' %}aria-current="page"{% endif %}>Productos y stock</a>{% endif %}
-      {% if user.is_staff %}<a href="{% url 'admin:index' %}">Administración</a>{% endif %}
+      {% if perms.ventas.change_venta %}<a href="{% url 'ventas:panel' %}" {% if vista == 'ventas:panel' %}aria-current="page"{% endif %}><span class="icono" aria-hidden="true">monitoring</span>Panel</a>{% endif %}
+      {% if perms.ventas.change_venta %}<a href="{% url 'ventas:del_dia' %}" {% if vista == 'ventas:del_dia' %}aria-current="page"{% endif %}><span class="icono" aria-hidden="true">receipt_long</span>Ventas del día</a>{% endif %}
+      {% if perms.ventas.add_venta %}<a href="{% url 'ventas:venta' %}" {% if vista == 'ventas:venta' %}aria-current="page"{% endif %}><span class="icono" aria-hidden="true">point_of_sale</span>Venta</a>{% endif %}
+      {% if perms.inventario.view_movimientostock %}<a href="{% url 'inventario:productos' %}" {% if vista == 'inventario:productos' %}aria-current="page"{% endif %}><span class="icono" aria-hidden="true">inventory_2</span>Productos y stock</a>{% endif %}
+      {% if user.is_staff %}<a href="{% url 'admin:index' %}"><span class="icono" aria-hidden="true">settings</span>Administración</a>{% endif %}
     </nav>
     {% endwith %}
-    <span class="barra__quien">{{ user.get_full_name|default:user.username }}</span>
+    <span class="barra__quien"><span class="avatar" aria-hidden="true">{{ user.first_name|default:user.username|slice:":1"|upper }}</span><span>{{ user.get_full_name|default:user.username }}</span></span>
     <form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="boton barra__salir">Salir</button></form>
   </header>
   {% endif %}
