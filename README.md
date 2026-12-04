@@ -9,7 +9,8 @@ Sistema web de gestión de ventas para ElectroHogar Delgado, una tienda de elect
 | Módulo | Qué resuelve |
 |---|---|
 | Inventario | Productos con su imagen, ingresos de mercadería y ajustes. Cada cambio de stock queda registrado con quién lo hizo |
-| Ventas y reportes | El stock se descuenta en el momento en que se confirma el cobro, y los reportes salen por periodo, producto y cajero |
+| Ventas y reportes | El stock se descuenta en el momento en que se confirma el cobro, y los reportes salen por periodo, producto y cajero. Cada venta tiene su boleta imprimible |
+| Panel | El gerente ve de un vistazo lo cobrado hoy, la semana, lo más vendido y lo que falta pedir |
 
 Lo usan tres roles: gerente, cajero y encargado de inventario. Los clientes no entran al sistema.
 
@@ -17,7 +18,7 @@ Lo usan tres roles: gerente, cajero y encargado de inventario. Los clientes no e
 
 - Python con Django
 - PostgreSQL
-- Bootstrap para la interfaz
+- CSS propio para la interfaz (sin librerías), con las fuentes Sora y Atkinson Hyperlegible
 - Docker para el despliegue
 
 ## Cómo correrlo
