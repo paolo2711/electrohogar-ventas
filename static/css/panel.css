@@ -6,14 +6,14 @@
 .kpis { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: var(--e4); margin-bottom: var(--e5); }
 .kpi {
   padding: var(--e4) var(--e5);
-  background: var(--hoja); border: 1px solid var(--renglon); border-radius: var(--esquina);
+  background: var(--hoja); border-radius: var(--esquina);
   box-shadow: var(--sombra);
 }
 .kpi p { margin: 0; }
-.kpi__rotulo { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--tinta-suave); }
+.kpi__rotulo { display: flex; align-items: center; gap: var(--e2); font-size: 14px; font-weight: 500; color: var(--tinta-suave); }
 .kpi__valor { margin: var(--e2) 0 var(--e1) !important; font-size: 28px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
 .kpi__nota { font-size: 14px; }
-.kpi--destacado { background: var(--degradado); border-color: transparent; color: #fff; box-shadow: 0 10px 28px rgba(37, 99, 235, .35); }
+.kpi--destacado { background: var(--sello); color: #fff; }
 .kpi--destacado .kpi__rotulo { color: rgba(255, 255, 255, .8); }
 .kpi--destacado .kpi__valor { font-size: 38px; }
 
@@ -28,10 +28,10 @@
 .barra-dia__monto { height: 16px; font-size: 12px; color: var(--tinta-suave); }
 .barra-dia__columna {
   display: flex; align-items: flex-end; width: 100%; height: 150px;
-  background: #F1F4FA; border-radius: var(--esquina-chica); overflow: hidden;
+  background: var(--hoja-tenue); border-radius: var(--esquina-chica); overflow: hidden;
 }
-.barra-dia__relleno { display: block; width: 100%; background: #93B4F5; border-radius: var(--esquina-chica) var(--esquina-chica) 0 0; transition: height .4s ease-out; }
-.barra-dia--hoy .barra-dia__relleno { background: var(--degradado); }
+.barra-dia__relleno { display: block; width: 100%; background: var(--sello-medio); border-radius: var(--esquina-chica) var(--esquina-chica) 0 0; transition: height .4s ease-out; }
+.barra-dia--hoy .barra-dia__relleno { background: var(--sello); }
 .barra-dia__nombre { font-size: 13px; color: var(--tinta-suave); text-transform: capitalize; }
 .barra-dia--hoy .barra-dia__nombre { color: var(--sello-oscuro); font-weight: 700; }
 
@@ -42,8 +42,6 @@
 .ranking__que { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: 15px; }
 .ranking__que .suave { font-size: 13px; }
 .ranking__cifras { display: flex; flex-direction: column; align-items: flex-end; font-size: 14px; }
-.alertas .miniatura { width: 40px; height: 40px; font-size: 20px; }
-.ranking .miniatura { width: 40px; height: 40px; font-size: 20px; }
 .alertas li > .cifra:first-child { width: 44px; }
 .alertas a { text-decoration: none; }
 .alertas a:hover { text-decoration: underline; }

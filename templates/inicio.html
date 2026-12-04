@@ -2,7 +2,7 @@
 
 {% block contenido %}
 <section class="tarjeta" style="max-width: 560px; margin: 10vh auto 0; padding: var(--e6); text-align: center;">
-  <p style="font-size: 48px; margin: 0;" aria-hidden="true">👋</p>
+  <p style="margin: 0;"><span class="icono icono--grande" aria-hidden="true">waving_hand</span></p>
   <h1>Hola, {{ user.first_name|default:user.username }}</h1>
   {% if rol %}
   <p class="suave">La pantalla de {{ rol|lower }} todavía no está lista.</p>

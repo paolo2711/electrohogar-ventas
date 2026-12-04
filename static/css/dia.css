@@ -11,11 +11,11 @@
 .resumen { display: flex; flex-wrap: wrap; gap: var(--e4); margin: 0 0 var(--e5); }
 .resumen > div {
   min-width: 160px; padding: var(--e3) var(--e5);
-  background: var(--hoja); border: 1px solid var(--renglon); border-radius: var(--esquina); box-shadow: var(--sombra);
+  background: var(--hoja); border-radius: var(--esquina); box-shadow: var(--sombra);
 }
 .resumen dt { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--tinta-suave); }
 .resumen dd { margin: var(--e1) 0 0; font-size: 22px; font-weight: 700; line-height: 1.2; }
-.resumen .resumen__cobrado { background: var(--degradado); border-color: transparent; box-shadow: 0 10px 28px rgba(37, 99, 235, .3); }
+.resumen .resumen__cobrado { background: var(--sello); }
 .resumen__cobrado dt { color: rgba(255, 255, 255, .8); }
 .resumen__cobrado dd { font-size: 36px; line-height: 1.1; color: #fff; }
 .resumen dd .suave { font-size: 16px; font-weight: 400; }

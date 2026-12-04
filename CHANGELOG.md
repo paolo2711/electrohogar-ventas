@@ -6,8 +6,9 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 
 ### Cambiado
 
-- Rediseño de toda la interfaz: barra superior con logo e iconos, tarjetas con sombra suave, tablas más claras, insignias de stock (agotado, bajo el mínimo, normal), botones con degradado y un login con panel de marca. Sigue siendo CSS propio y las mismas pantallas por rol.
-- Cada producto muestra su foto o, si no tiene, un icono con el color de su categoría, en la venta y en el inventario.
+- Rediseño de toda la interfaz según Material Design 3: barra de aplicación superior, tarjetas con elevación, tablas de datos, chips de filtro, botones y campos Material, insignias de stock y un login con panel de marca. Tipografía Roboto. Sigue siendo CSS propio y las mismas pantallas por rol.
+- Los iconos son Material Symbols de Google.
+- Cada producto muestra su foto o, si no tiene, el icono de su categoría, en la venta y en el inventario.
 
 ### Corregido
 

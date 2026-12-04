@@ -4,10 +4,11 @@ from django import template
 
 register = template.Library()
 
-# Icono de cada categoría: se busca por la palabra que aparezca en su nombre.
+# Icono Material Symbols de cada categoría: se busca la palabra que aparezca en su nombre.
 ICONOS = [
-    ('refriger', '🧊'), ('lavad', '🫧'), ('cocina', '🔥'), ('microond', '♨️'),
-    ('televis', '📺'), ('terma', '🚿'), ('pequeñ', '🔌'), ('aspirad', '🧹'),
+    ('refriger', 'kitchen'), ('lavad', 'local_laundry_service'), ('cocina', 'oven_gen'),
+    ('microond', 'microwave'), ('televis', 'tv'), ('terma', 'water_heater'),
+    ('pequeñ', 'blender'), ('aspirad', 'vacuum'),
 ]
 
 
@@ -20,9 +21,9 @@ def soles(monto):
 
 @register.filter
 def icono(categoria):
-    """El emoji de la categoría de un producto (o su nombre), 📦 si no hay uno propio."""
+    """El nombre del icono de una categoría (o su nombre), inventory_2 si no hay uno propio."""
     nombre = str(categoria or '').lower()
-    return next((emoji for palabra, emoji in ICONOS if palabra in nombre), '📦')
+    return next((simbolo for palabra, simbolo in ICONOS if palabra in nombre), 'inventory_2')
 
 
 @register.filter

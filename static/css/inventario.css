@@ -10,7 +10,7 @@
 .almacen__cabeza .buscar { flex: 1; margin: 0; }
 
 /* Filtro de dos posiciones, como un interruptor */
-.filtro { display: flex; padding: 4px; background: #E3E9F4; border-radius: 999px; }
+.filtro { display: flex; padding: 4px; background: var(--hoja-tenue); border-radius: 999px; }
 .filtro a {
   padding: var(--e2) var(--e4); white-space: nowrap; border-radius: 999px;
   text-decoration: none; color: var(--tinta-suave);
@@ -27,7 +27,7 @@
 
 /* El kárdex: la ficha del producto */
 .kardex { position: sticky; top: 88px; overflow: hidden; }
-.kardex__cabeza { padding: var(--e4) var(--e5); border-bottom: 1px dashed var(--renglon); background: #F6F8FC; }
+.kardex__cabeza { padding: var(--e4) var(--e5); border-bottom: 1px dashed var(--renglon); background: var(--hoja-tenue); }
 .kardex__cabeza .miniatura { float: right; }
 .kardex__cabeza p { margin: var(--e1) 0 0; }
 .kardex__cabeza .kardex__rotulo { font-size: 13px; margin: 0 0 var(--e1); }
@@ -36,9 +36,9 @@
 .kardex__stock dd { margin: 0; font-size: 36px; font-weight: 700; line-height: 1.1; }
 .kardex__vacio { padding: var(--e6) var(--e5); text-align: center; }
 .kardex__vacio p { margin: 0; }
-.talonario__icono { font-size: 40px; margin-bottom: var(--e2) !important; }
+.kardex__vacio .icono { margin-bottom: var(--e2); }
 
-.kardex__registrar { display: grid; gap: var(--e4); padding: var(--e4) var(--e5); border-bottom: 2px solid var(--tinta); }
+.kardex__registrar { display: grid; gap: var(--e4); padding: var(--e4) var(--e5); border-bottom: 1px solid var(--renglon); }
 .kardex__campos { display: grid; grid-template-columns: 120px 1fr; gap: var(--e3); }
 .kardex__registrar .boton { justify-self: start; min-width: 160px; }
 .campo__error { margin: var(--e1) 0 0; font-size: 14px; }

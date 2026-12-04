@@ -7,7 +7,7 @@
 {% block contenido %}
 {% url 'ventas:venta' as base %}
 {% if ultima %}
-<p class="boleta-lista"><a class="boton boton--principal" href="{% url 'ventas:boleta' ultima.pk %}" target="_blank" rel="noopener">Imprimir boleta N.º {{ ultima.pk|stringformat:"04d" }}</a></p>
+<p class="boleta-lista"><a class="boton boton--principal" href="{% url 'ventas:boleta' ultima.pk %}" target="_blank" rel="noopener"><span class="icono" aria-hidden="true">print</span> Imprimir boleta N.º {{ ultima.pk|stringformat:"04d" }}</a></p>
 {% endif %}
 <div class="caja">
 
@@ -22,7 +22,7 @@
     <nav class="fichas" aria-label="Categorías">
       <a class="ficha" href="{{ base }}{% if q %}?q={{ q|urlencode }}{% endif %}" {% if not cat %}aria-current="true"{% endif %}>Todas</a>
       {% for c in categorias %}
-      <a class="ficha" href="{{ base }}?cat={{ c.pk }}{% if q %}&q={{ q|urlencode }}{% endif %}" {% if c.pk == cat %}aria-current="true"{% endif %}>{{ c|icono }} {{ c.nombre }}</a>
+      <a class="ficha" href="{{ base }}?cat={{ c.pk }}{% if q %}&q={{ q|urlencode }}{% endif %}" {% if c.pk == cat %}aria-current="true"{% endif %}><span class="icono" aria-hidden="true">{{ c|icono }}</span> {{ c.nombre }}</a>
       {% endfor %}
     </nav>
 
@@ -37,7 +37,7 @@
           <td class="cifra suave">{{ p.codigo }}</td>
           <td>
             <span class="producto">
-              <span class="miniatura" style="--tono: {{ p.categoria|tono }}">{% if p.imagen %}<img src="{{ p.imagen.url }}" alt="">{% else %}{{ p.categoria|icono }}{% endif %}</span>
+              <span class="miniatura" style="--tono: {{ p.categoria|tono }}">{% if p.imagen %}<img src="{{ p.imagen.url }}" alt="">{% else %}<span class="icono" aria-hidden="true">{{ p.categoria|icono }}</span>{% endif %}</span>
               <span><strong>{{ p.nombre }}</strong> <span class="suave">{{ p.marca }} {{ p.modelo }}</span></span>
             </span>
           </td>
@@ -50,7 +50,7 @@
           <td class="accion">
             <form method="post" action="{% url 'ventas:agregar' p.pk %}">
               {% csrf_token %}<input type="hidden" name="q" value="{{ q }}">{% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
-              <button class="boton agregar" {% if p.stock_actual == 0 %}disabled{% endif %}>+ Agregar</button>
+              <button class="boton agregar" {% if p.stock_actual == 0 %}disabled{% endif %}><span class="icono" aria-hidden="true">add_shopping_cart</span> Agregar</button>
             </form>
           </td>
         </tr>
@@ -79,8 +79,8 @@
         </div>
         <span class="renglon__monto cifra">{{ d.subtotal|soles }}</span>
         <div class="renglon__cambiar">
-          <form method="post" action="{% url 'ventas:quitar' d.pk %}">{% csrf_token %}<input type="hidden" name="q" value="{{ q }}">{% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}<button class="boton boton--chico" aria-label="Una unidad menos">−</button></form>
-          <form method="post" action="{% url 'ventas:agregar' d.producto.pk %}">{% csrf_token %}<input type="hidden" name="q" value="{{ q }}">{% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}<button class="boton boton--chico" aria-label="Una unidad más">+</button></form>
+          <form method="post" action="{% url 'ventas:quitar' d.pk %}">{% csrf_token %}<input type="hidden" name="q" value="{{ q }}">{% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}<button class="boton boton--chico" aria-label="Una unidad menos"><span class="icono" aria-hidden="true">remove</span></button></form>
+          <form method="post" action="{% url 'ventas:agregar' d.producto.pk %}">{% csrf_token %}<input type="hidden" name="q" value="{{ q }}">{% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}<button class="boton boton--chico" aria-label="Una unidad más"><span class="icono" aria-hidden="true">add</span></button></form>
           <form method="post" action="{% url 'ventas:quitar' d.pk %}">{% csrf_token %}<input type="hidden" name="q" value="{{ q }}">{% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}<input type="hidden" name="todo" value="1"><button class="boton boton--chico boton--texto">Quitar</button></form>
         </div>
       </li>
@@ -88,7 +88,7 @@
     </ol>
     {% else %}
     <div class="talonario__vacio">
-      <p class="talonario__icono" aria-hidden="true">🛒</p>
+      <p><span class="icono icono--grande" aria-hidden="true">shopping_cart</span></p>
       <p class="suave">Busca un producto y agrégalo para empezar la venta.</p>
     </div>
     {% endif %}
@@ -100,7 +100,7 @@
       </div>
       <form method="post" action="{% url 'ventas:cobrar' %}" id="cobrar">
         {% csrf_token %}
-        <button class="boton boton--principal cobrar" {% if not detalles %}disabled{% endif %}>Cobrar <span class="atajo">F9</span></button>
+        <button class="boton boton--principal cobrar" {% if not detalles %}disabled{% endif %}><span class="icono" aria-hidden="true">payments</span> Cobrar <span class="atajo">F9</span></button>
       </form>
     </footer>
   </aside>

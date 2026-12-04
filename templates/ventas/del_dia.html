@@ -12,13 +12,13 @@
     <header class="dia__cabeza">
       <h1>{% if dia == hoy %}Hoy, {% endif %}{{ dia|date:"l j \d\e F" }}</h1>
       <nav class="dia__pasar" aria-label="Cambiar de día">
-        <a class="boton boton--chico" href="{{ base }}?dia={{ anterior|date:'Y-m-d' }}">← {{ anterior|date:"j M" }}</a>
+        <a class="boton boton--chico" href="{{ base }}?dia={{ anterior|date:'Y-m-d' }}"><span class="icono" aria-hidden="true">chevron_left</span> {{ anterior|date:"j M" }}</a>
         <form method="get" action="{{ base }}">
           <label for="dia" class="oculto">Otro día</label>
           <input class="campo campo--fecha cifra" type="date" id="dia" name="dia" value="{{ dia|date:'Y-m-d' }}" max="{{ hoy|date:'Y-m-d' }}" onchange="this.form.submit()">
         </form>
         {% if dia < hoy %}
-        <a class="boton boton--chico" href="{{ base }}?dia={{ siguiente|date:'Y-m-d' }}">{{ siguiente|date:"j M" }} →</a>
+        <a class="boton boton--chico" href="{{ base }}?dia={{ siguiente|date:'Y-m-d' }}">{{ siguiente|date:"j M" }} <span class="icono" aria-hidden="true">chevron_right</span></a>
         <a href="{{ base }}">Volver a hoy</a>
         {% endif %}
       </nav>
@@ -98,7 +98,7 @@
         <span>Total</span>
         <strong class="cifra{% if elegida.estado == 'anulada' %} tachado{% endif %}">{{ elegida.total|soles }}</strong>
       </div>
-      <p class="dia__boleta"><a class="boton" href="{% url 'ventas:boleta' elegida.pk %}" target="_blank" rel="noopener">Ver e imprimir boleta</a></p>
+      <p class="dia__boleta"><a class="boton" href="{% url 'ventas:boleta' elegida.pk %}" target="_blank" rel="noopener"><span class="icono" aria-hidden="true">print</span> Ver e imprimir boleta</a></p>
       {% if elegida.estado == 'anulada' %}
       <p class="falla anulada">Anulada por {{ elegida.anulada_por.get_full_name|default:elegida.anulada_por.username }}: {{ elegida.motivo_anulacion }}</p>
       {% else %}
@@ -113,7 +113,7 @@
     </footer>
     {% else %}
     <div class="talonario__vacio">
-      <p class="talonario__icono" aria-hidden="true">🧾</p>
+      <p><span class="icono icono--grande" aria-hidden="true">receipt_long</span></p>
       <p class="suave">Elige una venta de la lista para ver su detalle. Si hay que anularla, se hace desde aquí.</p>
     </div>
     {% endif %}

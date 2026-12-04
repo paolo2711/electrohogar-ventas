@@ -11,7 +11,7 @@
 .entrar__marca {
   display: flex; flex-direction: column; justify-content: center; gap: var(--e3);
   padding: var(--e7) var(--e6);
-  background: var(--degradado);
+  background: var(--sello);
   color: #fff;
   position: relative;
 }
@@ -20,12 +20,12 @@
   width: 220px; height: 220px; border-radius: 50%;
   background: rgba(255, 255, 255, .10);
 }
-.logo--grande { width: 56px; height: 56px; border-radius: 16px; background: rgba(255, 255, 255, .2); box-shadow: none; }
-.logo--grande svg { width: 30px; height: 30px; }
-.entrar__nombre { margin: var(--e2) 0 0; font-family: var(--titulo); font-size: 28px; font-weight: 700; line-height: 1.15; }
+.logo--grande { width: 56px; height: 56px; border-radius: 16px; }
+.logo--grande .icono { font-size: 32px; }
+.entrar__nombre { margin: var(--e2) 0 0; font-family: var(--titulo); font-size: 28px; font-weight: 500; line-height: 1.2; }
 .entrar__lema { margin: 0; opacity: .9; }
 .entrar__puntos { margin: var(--e4) 0 0; padding: 0; list-style: none; display: grid; gap: var(--e2); font-size: 15px; position: relative; z-index: 1; }
-.entrar__puntos li::before { content: '✓'; display: inline-block; width: 22px; font-weight: 700; color: var(--acento); }
+.entrar__puntos li::before { content: 'check_circle'; display: inline-block; width: 20px; margin-right: var(--e2); overflow: hidden; vertical-align: middle; font-family: 'Material Symbols Outlined'; font-size: 20px; color: var(--sello-claro); }
 
 .entrar__hoja { display: grid; gap: var(--e4); align-content: center; padding: var(--e7) var(--e6); }
 .entrar__hoja h1 { font-size: 24px; }

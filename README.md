@@ -18,7 +18,7 @@ Lo usan tres roles: gerente, cajero y encargado de inventario. Los clientes no e
 
 - Python con Django
 - PostgreSQL
-- CSS propio para la interfaz (sin librerías), con las fuentes Sora y Atkinson Hyperlegible
+- CSS propio para la interfaz siguiendo Material Design 3, con Roboto y los iconos Material Symbols de Google
 - Docker para el despliegue
 
 ## Cómo correrlo

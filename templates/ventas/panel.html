@@ -10,32 +10,32 @@
     <h1>Panel de la tienda</h1>
     <p class="suave">{{ hoy|date:"l j \d\e F" }}</p>
   </div>
-  <a class="boton" href="{% url 'ventas:del_dia' %}">Ver ventas del día →</a>
+  <a class="boton" href="{% url 'ventas:del_dia' %}">Ver ventas del día <span class="icono" aria-hidden="true">arrow_forward</span></a>
 </header>
 
 <section class="kpis" aria-label="Resumen de hoy">
   <article class="kpi kpi--destacado">
-    <p class="kpi__rotulo">Cobrado hoy</p>
+    <p class="kpi__rotulo"><span class="icono" aria-hidden="true">payments</span> Cobrado hoy</p>
     <p class="kpi__valor cifra">{{ cobrado|soles }}</p>
     <p class="kpi__nota">
       {% if cambio is None %}Ayer no hubo ventas para comparar
-      {% elif cambio > 0 %}▲ {{ cambio_abs }}% más que ayer
-      {% elif cambio < 0 %}▼ {{ cambio_abs }}% menos que ayer
+      {% elif cambio > 0 %}<span class="icono" aria-hidden="true">trending_up</span> {{ cambio_abs }}% más que ayer
+      {% elif cambio < 0 %}<span class="icono" aria-hidden="true">trending_down</span> {{ cambio_abs }}% menos que ayer
       {% else %}Igual que ayer{% endif %}
     </p>
   </article>
   <article class="kpi">
-    <p class="kpi__rotulo">Ventas</p>
+    <p class="kpi__rotulo"><span class="icono" aria-hidden="true">receipt_long</span> Ventas</p>
     <p class="kpi__valor cifra">{{ cuantas }}</p>
     <p class="kpi__nota suave">{% if anuladas %}{{ anuladas }} anulada{{ anuladas|pluralize }}{% else %}Ninguna anulada{% endif %}</p>
   </article>
   <article class="kpi">
-    <p class="kpi__rotulo">Ticket promedio</p>
+    <p class="kpi__rotulo"><span class="icono" aria-hidden="true">sell</span> Ticket promedio</p>
     <p class="kpi__valor cifra">{{ ticket|soles }}</p>
     <p class="kpi__nota suave">Por venta cobrada</p>
   </article>
   <article class="kpi">
-    <p class="kpi__rotulo">Ganancia estimada</p>
+    <p class="kpi__rotulo"><span class="icono" aria-hidden="true">savings</span> Ganancia estimada</p>
     <p class="kpi__valor cifra bien">{{ ganancia|soles }}</p>
     <p class="kpi__nota suave">Precio menos costo de lo vendido hoy</p>
   </article>
@@ -65,7 +65,7 @@
       {% for p in mas_vendidos %}
       <li>
         <span class="ranking__puesto cifra">{{ forloop.counter }}</span>
-        <span class="miniatura" style="--tono: {{ p.producto__categoria__nombre|tono }}">{{ p.producto__categoria__nombre|icono }}</span>
+        <span class="miniatura" style="--tono: {{ p.producto__categoria__nombre|tono }}"><span class="icono">{{ p.producto__categoria__nombre|icono }}</span></span>
         <span class="ranking__que"><strong>{{ p.producto__nombre }}</strong><span class="suave">{{ p.producto__marca }} {{ p.producto__modelo }}</span></span>
         <span class="ranking__cifras cifra"><strong>{{ p.unidades }} u.</strong><span class="suave">{{ p.importe|soles }}</span></span>
       </li>
@@ -85,7 +85,7 @@
     <ul class="alertas">
       {% for p in por_pedir %}
       <li>
-        <span class="miniatura" style="--tono: {{ p.categoria|tono }}">{{ p.categoria|icono }}</span>
+        <span class="miniatura" style="--tono: {{ p.categoria|tono }}"><span class="icono">{{ p.categoria|icono }}</span></span>
         <span class="ranking__que"><strong>{{ p.nombre }}</strong><span class="suave">{{ p.marca }} {{ p.modelo }}</span></span>
         {% if p.stock_actual == 0 %}<span class="insignia insignia--falla">Agotado</span>{% else %}<span class="insignia insignia--aviso">Quedan {{ p.stock_actual }}</span>{% endif %}
       </li>
