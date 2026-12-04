@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static caja %}
+
+{% block titulo %}Panel · ElectroHogar Ventas{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/panel.css' %}">{% endblock %}
+
+{% block contenido %}
+<header class="panel__cabeza">
+  <div>
+    <h1>Panel de la tienda</h1>
+    <p class="suave">{{ hoy|date:"l j \d\e F" }}</p>
+  </div>
+  <a class="boton" href="{% url 'ventas:del_dia' %}">Ver ventas del día →</a>
+</header>
+
+<section class="kpis" aria-label="Resumen de hoy">
+  <article class="kpi kpi--destacado">
+    <p class="kpi__rotulo">Cobrado hoy</p>
+    <p class="kpi__valor cifra">{{ cobrado|soles }}</p>
+    <p class="kpi__nota">
+      {% if cambio is None %}Ayer no hubo ventas para comparar
+      {% elif cambio > 0 %}▲ {{ cambio_abs }}% más que ayer
+      {% elif cambio < 0 %}▼ {{ cambio_abs }}% menos que ayer
+      {% else %}Igual que ayer{% endif %}
+    </p>
+  </article>
+  <article class="kpi">
+    <p class="kpi__rotulo">Ventas</p>
+    <p class="kpi__valor cifra">{{ cuantas }}</p>
+    <p class="kpi__nota suave">{% if anuladas %}{{ anuladas }} anulada{{ anuladas|pluralize }}{% else %}Ninguna anulada{% endif %}</p>
+  </article>
+  <article class="kpi">
+    <p class="kpi__rotulo">Ticket promedio</p>
+    <p class="kpi__valor cifra">{{ ticket|soles }}</p>
+    <p class="kpi__nota suave">Por venta cobrada</p>
+  </article>
+  <article class="kpi">
+    <p class="kpi__rotulo">Ganancia estimada</p>
+    <p class="kpi__valor cifra bien">{{ ganancia|soles }}</p>
+    <p class="kpi__nota suave">Precio menos costo de lo vendido hoy</p>
+  </article>
+</section>
+
+<div class="panel">
+  <section class="tarjeta panel__bloque" aria-label="Ventas de los últimos 7 días">
+    <header class="panel__titulo">
+      <h2>Últimos 7 días</h2>
+      <p class="suave cifra">{{ total_semana|soles }}</p>
+    </header>
+    <ol class="barras">
+      {% for s in semana %}
+      <li class="barra-dia{% if s.es_hoy %} barra-dia--hoy{% endif %}">
+        <span class="barra-dia__monto cifra">{% if s.total %}{{ s.total|floatformat:0 }}{% endif %}</span>
+        <span class="barra-dia__columna"><span class="barra-dia__relleno" style="height: {{ s.alto }}%"></span></span>
+        <span class="barra-dia__nombre">{{ s.nombre }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section class="tarjeta panel__bloque" aria-label="Productos más vendidos">
+    <header class="panel__titulo"><h2>Lo más vendido</h2><p class="suave">Esta semana</p></header>
+    {% if mas_vendidos %}
+    <ol class="ranking">
+      {% for p in mas_vendidos %}
+      <li>
+        <span class="ranking__puesto cifra">{{ forloop.counter }}</span>
+        <span class="miniatura" style="--tono: {{ p.producto__categoria__nombre|tono }}">{{ p.producto__categoria__nombre|icono }}</span>
+        <span class="ranking__que"><strong>{{ p.producto__nombre }}</strong><span class="suave">{{ p.producto__marca }} {{ p.producto__modelo }}</span></span>
+        <span class="ranking__cifras cifra"><strong>{{ p.unidades }} u.</strong><span class="suave">{{ p.importe|soles }}</span></span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="vacio">Todavía no hay ventas esta semana.</p>
+    {% endif %}
+  </section>
+
+  <section class="tarjeta panel__bloque" aria-label="Productos por pedir">
+    <header class="panel__titulo">
+      <h2>Por pedir</h2>
+      {% if cuantos_por_pedir %}<span class="insignia insignia--aviso">{{ cuantos_por_pedir }} en el mínimo</span>{% endif %}
+    </header>
+    {% if por_pedir %}
+    <ul class="alertas">
+      {% for p in por_pedir %}
+      <li>
+        <span class="miniatura" style="--tono: {{ p.categoria|tono }}">{{ p.categoria|icono }}</span>
+        <span class="ranking__que"><strong>{{ p.nombre }}</strong><span class="suave">{{ p.marca }} {{ p.modelo }}</span></span>
+        {% if p.stock_actual == 0 %}<span class="insignia insignia--falla">Agotado</span>{% else %}<span class="insignia insignia--aviso">Quedan {{ p.stock_actual }}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="vacio">Ningún producto está en el mínimo.</p>
+    {% endif %}
+  </section>
+
+  <section class="tarjeta panel__bloque" aria-label="Últimas ventas de hoy">
+    <header class="panel__titulo"><h2>Últimas ventas</h2><p class="suave">Hoy</p></header>
+    {% if recientes %}
+    <ul class="alertas">
+      {% for v in recientes %}
+      <li>
+        <span class="cifra suave">{{ v.fecha|date:"H:i" }}</span>
+        <span class="ranking__que"><strong><a href="{% url 'ventas:del_dia' %}?v={{ v.pk }}">N.º {{ v.pk|stringformat:"04d" }}</a></strong><span class="suave">{{ v.cajero.first_name|default:v.cajero.username }} · {{ v.unidades }} unid.</span></span>
+        <strong class="cifra">{{ v.total|soles }}</strong>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="vacio">Todavía no se cobró ninguna venta hoy.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

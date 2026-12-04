@@ -65,7 +65,7 @@
           <td>{{ v.cajero.first_name|default:v.cajero.username }}</td>
           <td class="num">{{ v.unidades }}</td>
           <td class="num{% if v.estado == 'anulada' %} tachado{% endif %}">{{ v.total|soles }}</td>
-          <td>{% if v.estado == 'anulada' %}<span class="falla">Anulada</span>{% endif %}</td>
+          <td>{% if v.estado == 'anulada' %}<span class="insignia insignia--falla">Anulada</span>{% else %}<span class="insignia insignia--bien">Cobrada</span>{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -75,7 +75,7 @@
     {% endif %}
   </section>
 
-  <aside class="talonario" aria-label="Detalle de la venta">
+  <aside class="talonario tarjeta" aria-label="Detalle de la venta">
     {% if elegida %}
     <header class="talonario__cabeza">
       <h2>Venta <span class="cifra">N.º {{ elegida.pk|stringformat:"04d" }}</span></h2>
@@ -98,6 +98,7 @@
         <span>Total</span>
         <strong class="cifra{% if elegida.estado == 'anulada' %} tachado{% endif %}">{{ elegida.total|soles }}</strong>
       </div>
+      <p class="dia__boleta"><a class="boton" href="{% url 'ventas:boleta' elegida.pk %}" target="_blank" rel="noopener">Ver e imprimir boleta</a></p>
       {% if elegida.estado == 'anulada' %}
       <p class="falla anulada">Anulada por {{ elegida.anulada_por.get_full_name|default:elegida.anulada_por.username }}: {{ elegida.motivo_anulacion }}</p>
       {% else %}
@@ -111,7 +112,10 @@
       {% endif %}
     </footer>
     {% else %}
-    <p class="talonario__vacio suave">Elige una venta de la lista para ver su detalle. Si hay que anularla, se hace desde aquí.</p>
+    <div class="talonario__vacio">
+      <p class="talonario__icono" aria-hidden="true">🧾</p>
+      <p class="suave">Elige una venta de la lista para ver su detalle. Si hay que anularla, se hace desde aquí.</p>
+    </div>
     {% endif %}
   </aside>
 

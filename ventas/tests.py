@@ -247,3 +247,135 @@ class VentasDelDia(TestCase):
         self.client.login(username='mquispe', password='electrohogar2026')
         self.assertEqual(self.client.get(reverse('ventas:del_dia')).status_code, 403)
         self.assertEqual(self.client.post(reverse('ventas:anular', args=[self.v1.pk]), {'motivo': 'x'}).status_code, 403)
+
+
+class PanelDelGerente(TestCase):
+    """El panel con el resumen de hoy, la semana y lo que falta pedir."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from io import StringIO
+
+        from django.core.management import call_command
+        call_command('cargar_demo', stdout=StringIO())
+
+    def setUp(self):
+        self.cajera = get_user_model().objects.get(username='mquispe')
+        self.licuadora = Producto.objects.get(codigo='PEQ-001')  # S/ 189, costo S/ 120
+
+    def cobrada(self, cantidad):
+        v = Venta.objects.create(cajero=self.cajera)
+        DetalleVenta.objects.create(venta=v, producto=self.licuadora, cantidad=cantidad,
+                                    precio_unitario=self.licuadora.precio_venta)
+        return confirmar_venta(v, self.cajera)
+
+    def test_resume_lo_cobrado_hoy_y_la_ganancia(self):
+        self.cobrada(2)
+        self.cobrada(1)
+        self.client.login(username='rdelgado', password='electrohogar2026')
+        r = self.client.get(reverse('ventas:panel'))
+        self.assertEqual(r.context['cobrado'], Decimal('567.00'))
+        self.assertEqual(r.context['cuantas'], 2)
+        self.assertEqual(r.context['ticket'], Decimal('283.50'))
+        self.assertEqual(r.context['ganancia'], Decimal('207.00'))  # 3 × (189 − 120)
+        self.assertIsNone(r.context['cambio'])  # ayer no hubo ventas
+        self.assertEqual(len(r.context['semana']), 7)
+        self.assertEqual(r.context['semana'][-1]['total'], Decimal('567.00'))
+
+    def test_lo_anulado_no_cuenta(self):
+        v = self.cobrada(1)
+        anular_venta(v, get_user_model().objects.get(username='rdelgado'), 'Error')
+        self.client.login(username='rdelgado', password='electrohogar2026')
+        r = self.client.get(reverse('ventas:panel'))
+        self.assertEqual(r.context['cobrado'], 0)
+        self.assertEqual(r.context['anuladas'], 1)
+
+    def test_avisa_los_productos_en_el_minimo(self):
+        self.client.login(username='rdelgado', password='electrohogar2026')
+        r = self.client.get(reverse('ventas:panel'))
+        codigos = {p.codigo for p in r.context['por_pedir']}
+        self.assertIn('COC-002', codigos)  # agotada
+        self.assertIn('REF-003', codigos)  # le queda 1 y el mínimo es 2
+
+    def test_solo_el_gerente_lo_ve(self):
+        self.client.login(username='mquispe', password='electrohogar2026')
+        self.assertEqual(self.client.get(reverse('ventas:panel')).status_code, 403)
+
+
+class BoletaDeVenta(TestCase):
+    """La boleta imprimible: la ve su cajera y el gerente, nadie más."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from io import StringIO
+
+        from django.core.management import call_command
+        call_command('cargar_demo', stdout=StringIO())
+
+    def setUp(self):
+        usuarios = get_user_model().objects
+        self.cajera = usuarios.get(username='mquispe')
+        licuadora = Producto.objects.get(codigo='PEQ-001')
+        v = Venta.objects.create(cajero=self.cajera)
+        DetalleVenta.objects.create(venta=v, producto=licuadora, cantidad=2, precio_unitario=licuadora.precio_venta)
+        self.venta = confirmar_venta(v, self.cajera)  # S/ 378.00
+
+    def test_la_boleta_separa_el_igv_del_total(self):
+        self.client.login(username='mquispe', password='electrohogar2026')
+        r = self.client.get(reverse('ventas:boleta', args=[self.venta.pk]))
+        self.assertEqual(r.context['base'], Decimal('320.34'))
+        self.assertEqual(r.context['igv'], Decimal('57.66'))
+        self.assertContains(r, 'Licuadora 1,5 L')
+
+    def test_el_gerente_ve_cualquier_boleta(self):
+        self.client.login(username='rdelgado', password='electrohogar2026')
+        self.assertEqual(self.client.get(reverse('ventas:boleta', args=[self.venta.pk])).status_code, 200)
+
+    def test_otra_cajera_no_ve_la_boleta_ajena(self):
+        otra = get_user_model().objects.create_user('otra', password='x')
+        otra.groups.add(*self.cajera.groups.all())
+        self.client.login(username='otra', password='x')
+        self.assertEqual(self.client.get(reverse('ventas:boleta', args=[self.venta.pk])).status_code, 403)
+
+    def test_una_venta_sin_cobrar_no_tiene_boleta(self):
+        sin_cobrar = Venta.objects.create(cajero=self.cajera)
+        self.client.login(username='mquispe', password='electrohogar2026')
+        self.assertEqual(self.client.get(reverse('ventas:boleta', args=[sin_cobrar.pk])).status_code, 404)
+
+    def test_al_cobrar_se_ofrece_la_boleta_una_sola_vez(self):
+        self.client.login(username='mquispe', password='electrohogar2026')
+        licuadora = Producto.objects.get(codigo='PEQ-001')
+        self.client.post(reverse('ventas:agregar', args=[licuadora.pk]))
+        self.client.post(reverse('ventas:cobrar'))
+        nueva = Venta.objects.filter(estado=Venta.CONFIRMADA).latest('pk')
+        r = self.client.get(reverse('ventas:venta'))
+        self.assertContains(r, reverse('ventas:boleta', args=[nueva.pk]))
+        self.assertNotContains(self.client.get(reverse('ventas:venta')), 'Imprimir boleta')
+
+
+class FiltroPorCategoria(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        from io import StringIO
+
+        from django.core.management import call_command
+        call_command('cargar_demo', stdout=StringIO())
+
+    def test_la_venta_se_filtra_por_categoria(self):
+        self.client.login(username='mquispe', password='electrohogar2026')
+        tv = Producto.objects.get(codigo='TV-001').categoria
+        r = self.client.get(reverse('ventas:venta'), {'cat': tv.pk})
+        self.assertEqual({p.categoria for p in r.context['productos']}, {tv})
+        self.assertEqual(len(r.context['productos']), 2)
+
+    def test_agregar_conserva_la_categoria_elegida(self):
+        self.client.login(username='mquispe', password='electrohogar2026')
+        p = Producto.objects.get(codigo='TV-001')
+        r = self.client.post(reverse('ventas:agregar', args=[p.pk]), {'cat': p.categoria.pk})
+        self.assertRedirects(r, reverse('ventas:venta') + f'?cat={p.categoria.pk}')
+
+    def test_el_inventario_se_filtra_por_categoria(self):
+        self.client.login(username='jflores', password='electrohogar2026')
+        cocinas = Producto.objects.get(codigo='COC-001').categoria
+        r = self.client.get(reverse('inventario:productos'), {'cat': cocinas.pk})
+        self.assertEqual({p.codigo for p in r.context['productos']}, {'COC-001', 'COC-002'})
