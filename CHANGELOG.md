@@ -14,6 +14,7 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 
 ### Corregido
 
+- El buscador de Vender y de Stock no filtraba hasta presionar Enter; ahora filtra mientras se escribe (#71).
 - Sin sesión, Vender, Historial, Stock y Panel salían en blanco; ahora mandan a Entrar (#82).
 - En el filtro de cajas del historial aparecía quien solo tenía una venta a medias (#82).
 - La fecha del historial salía como mes/día en navegadores en inglés: la página declara `es-PE` y las capturas se sacan en español (#72).
@@ -24,6 +25,7 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 ### Agregado
 
 - `docker-compose.yml` con la app y PostgreSQL; el CI lo levanta en cada pull request y entra con la cajera (#75).
+- Plantillas para reportar errores, proponer tareas y abrir pull requests (#73).
 - El CI revisa el estilo del código con `ruff` antes de correr las pruebas (#82).
 - Historial de ventas: cada uno ve las suyas por día, con el detalle y la boleta; el gerente ve las de todos y busca por número, cajero o producto (#70).
 - La pantalla de venta muestra "Tus ventas de hoy" con la boleta de cada una, así la venta no se pierde al cobrar (#67).

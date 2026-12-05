@@ -15,26 +15,27 @@
 
   <section aria-label="Productos">
     <div class="almacen__barra">
-      <form method="get" action="{{ base }}" class="busqueda busqueda--chica" role="search">
+      <form method="get" action="{{ base }}" class="busqueda busqueda--chica" role="search" data-en-vivo="#vistas, #fichas, #resultados">
         {% if ver %}<input type="hidden" name="ver" value="{{ ver }}">{% endif %}
         {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
         <span class="icono" aria-hidden="true">search</span>
         <label for="q" class="oculto">Buscar producto</label>
         <input class="campo" id="q" name="q" value="{{ q }}" placeholder="Buscar por código, nombre o marca" autocomplete="off">
       </form>
-      <nav class="segmentos" aria-label="Qué productos ver">
+      <nav class="segmentos" id="vistas" aria-label="Qué productos ver">
         <a href="{{ base }}?{% if q %}q={{ q|urlencode }}{% endif %}{% if cat %}&cat={{ cat }}{% endif %}" {% if ver != 'pedir' %}aria-current="true"{% endif %}>Todos <span class="cifra">{{ total_activos }}</span></a>
         <a href="{{ base }}?ver=pedir{% if q %}&q={{ q|urlencode }}{% endif %}{% if cat %}&cat={{ cat }}{% endif %}" {% if ver == 'pedir' %}aria-current="true"{% endif %}>Por pedir <span class="cifra">{{ total_por_pedir }}</span></a>
       </nav>
     </div>
 
-    <nav class="fichas" aria-label="Categorías">
+    <nav class="fichas" id="fichas" aria-label="Categorías">
       <a class="ficha" href="{{ base }}?{% if ver %}ver={{ ver }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}" {% if not cat %}aria-current="true"{% endif %}>Todas</a>
       {% for c in categorias %}
       <a class="ficha" href="{{ base }}?{% if ver %}ver={{ ver }}&{% endif %}cat={{ c.pk }}{% if q %}&q={{ q|urlencode }}{% endif %}" {% if c.pk == cat %}aria-current="true"{% endif %}>{{ c.nombre }}</a>
       {% endfor %}
     </nav>
 
+    <div id="resultados">
     {% if productos %}
     <table class="tabla tabla--elegible">
       <thead>
@@ -65,6 +66,7 @@
     {% else %}
     <p class="vacio tarjeta">No hay productos que coincidan con «{{ q }}».</p>
     {% endif %}
+    </div>
   </section>
 
   <aside class="kardex tarjeta panel-lateral" aria-label="Kárdex del producto">
@@ -138,6 +140,7 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{% static 'js/buscar.js' %}"></script>
 <script src="{% static 'js/inventario.js' %}"></script>
 <script src="{% static 'js/listas.js' %}"></script>
 {% endblock %}
