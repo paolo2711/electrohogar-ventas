@@ -4,12 +4,11 @@
 {% block titulo %}Boleta {{ venta.pk|stringformat:"04d" }} · ElectroHogar Ventas{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{% static 'css/boleta.css' %}">{% endblock %}
 
-{% block contenido %}
-<div class="acciones no-imprimir">
-  <button class="boton boton--principal" type="button" onclick="window.print()"><span class="icono" aria-hidden="true">print</span> Imprimir boleta</button>
-  <a class="boton" href="javascript:history.back()"><span class="icono" aria-hidden="true">arrow_back</span> Volver</a>
-</div>
+{% block rotulo %}{% if venta.estado == 'anulada' %}Venta anulada{% else %}Venta cobrada{% endif %}{% endblock %}
+{% block encabezado %}Boleta N.º {{ venta.pk|stringformat:"04d" }}{% endblock %}
+{% block acciones %}<button class="boton boton--principal" type="button" onclick="window.print()">Imprimir</button>{% endblock %}
 
+{% block contenido %}
 <article class="boleta tarjeta">
   <header class="boleta__cabeza">
     <p class="boleta__tienda">ElectroHogar Delgado</p>

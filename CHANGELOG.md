@@ -7,20 +7,23 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 ### Cambiado
 
 - Los roles van en escalera: el encargado de inventario también vende y el gerente también vende y registra stock. La cajera puede consultar el stock y el kárdex. El gerente entra a su panel (#69).
-- Rediseño de toda la interfaz según Material Design 3: barra de aplicación superior, tarjetas con elevación, tablas de datos, chips de filtro, botones y campos Material, insignias de stock y un login con panel de marca. Tipografía Roboto. Sigue siendo CSS propio y las mismas pantallas por rol.
+- La interfaz sigue Material Design 3: menú en un riel a la izquierda, cabecera con el título y la acción de cada pantalla, Historial y Stock como lista y detalle, la venta en curso siempre a la vista en Vender y un solo botón principal por pantalla. El color queda para agotado, en el mínimo y anulada. Tipografía Roboto, CSS propio (#81).
+- Las consultas que se repetían pasan a los modelos (`Producto.objects.buscar()`, `Venta.objects.cobradas()`, etc.) y las cifras del historial y del panel a `ventas/reportes.py` (#82).
 - Los iconos son Material Symbols de Google.
 - Cada producto muestra su foto o, si no tiene, el icono de su categoría, en la venta y en el inventario.
 
 ### Corregido
 
+- Sin sesión, Vender, Historial, Stock y Panel salían en blanco; ahora mandan a Entrar (#82).
+- En el filtro de cajas del historial aparecía quien solo tenía una venta a medias (#82).
 - La fecha del historial salía como mes/día en navegadores en inglés: la página declara `es-PE` y las capturas se sacan en español (#72).
 - El gerente caía en un bucle de redirecciones al abrir la pantalla de venta (#68).
 - Faltaban las variables `--tinta` y `--tinta-suave` desde el cambio de paleta; una prueba revisa ahora que toda variable usada esté definida (#64).
-
 - Aviso de WhiteNoise por la carpeta `staticfiles` al trabajar en desarrollo; ahora se activa solo con DEBUG apagado (#55).
 
 ### Agregado
 
+- El CI revisa el estilo del código con `ruff` antes de correr las pruebas (#82).
 - Historial de ventas: cada uno ve las suyas por día, con el detalle y la boleta; el gerente ve las de todos y busca por número, cajero o producto (#70).
 - La pantalla de venta muestra "Tus ventas de hoy" con la boleta de cada una, así la venta no se pierde al cobrar (#67).
 - Panel del gerente (`/panel/`): lo cobrado hoy contra ayer, número de ventas, ticket promedio, ganancia estimada, gráfico de los últimos 7 días, lo más vendido de la semana, productos por pedir y últimas ventas.

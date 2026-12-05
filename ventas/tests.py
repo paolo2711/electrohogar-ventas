@@ -9,6 +9,7 @@ from inventario.models import Categoria, MovimientoStock, Producto
 from inventario.servicios import StockInsuficiente, registrar_movimiento
 
 from .models import DetalleVenta, Venta
+from .reportes import cambio_porcentual, semana_hasta
 from .servicios import VentaNoValida, anular_venta, confirmar_venta
 
 
@@ -131,7 +132,7 @@ class PantallaDeVenta(TestCase):
     def test_el_encargado_y_el_gerente_tambien_venden(self):
         for usuario in ('jflores', 'rdelgado'):
             self.client.login(username=usuario, password='electrohogar2026')
-            # Antes el gerente caía en un bucle entre la venta y el inicio de sesión (#68).
+            # el gerente no puede caer en un bucle entre la venta y el login (#68)
             self.assertEqual(self.client.get(reverse('ventas:venta')).status_code, 200, usuario)
             self.agregar(self.refri)
             self.assertEqual(self.client.post(reverse('ventas:cobrar')).status_code, 302)
@@ -224,6 +225,12 @@ class VentasDelDia(TestCase):
         self.assertEqual(list(r.context['por_caja'])[0]['n'], 2)
         self.assertEqual(len(r.context['ventas']), 2)
 
+    def test_en_el_filtro_de_cajas_solo_salen_las_que_cobraron(self):
+        encargado = get_user_model().objects.get(username='jflores')
+        Venta.objects.create(cajero=encargado)  # solo tiene una venta a medias
+        r = self.client.get(reverse('ventas:del_dia'))
+        self.assertEqual(list(r.context['cajeros']), [self.cajera])
+
     def test_otro_dia_sale_vacio(self):
         r = self.client.get(reverse('ventas:del_dia'), {'dia': '2026-01-05'})
         self.assertEqual(r.context['cuantas'], 0)
@@ -276,7 +283,8 @@ class VentasDelDia(TestCase):
         self.assertNotContains(r, 'Anular venta')
         self.assertContains(r, 'Ver e imprimir boleta')
         self.assertEqual(self.client.get(reverse('ventas:del_dia'), {'v': de_otro.pk}).context['elegida'], None)
-        self.assertEqual(self.client.post(reverse('ventas:anular', args=[self.v1.pk]), {'motivo': 'x'}).status_code, 403)
+        r = self.client.post(reverse('ventas:anular', args=[self.v1.pk]), {'motivo': 'x'})
+        self.assertEqual(r.status_code, 403)
 
     def test_buscar_por_numero_abre_el_dia_de_esa_venta(self):
         r = self.client.get(reverse('ventas:del_dia'), {'n': f'{self.v2.pk:04d}'})
@@ -427,3 +435,15 @@ class FiltroPorCategoria(TestCase):
         cocinas = Producto.objects.get(codigo='COC-001').categoria
         r = self.client.get(reverse('inventario:productos'), {'cat': cocinas.pk})
         self.assertEqual({p.codigo for p in r.context['productos']}, {'COC-001', 'COC-002'})
+
+
+class CifrasDelPanel(TestCase):
+    def test_el_cambio_frente_a_ayer(self):
+        self.assertEqual(cambio_porcentual(Decimal('150'), Decimal('100')), 50)
+        self.assertEqual(cambio_porcentual(Decimal('80'), Decimal('100')), -20)
+        self.assertIsNone(cambio_porcentual(Decimal('80'), Decimal('0')))
+
+    def test_una_semana_sin_ventas_no_divide_entre_cero(self):
+        semana = semana_hasta(timezone.localdate(), Venta.objects.cobradas())
+        self.assertEqual([s['alto'] for s in semana], [0] * 7)
+        self.assertTrue(semana[-1]['es_hoy'])

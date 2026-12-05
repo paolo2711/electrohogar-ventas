@@ -1,73 +1,51 @@
-/* Productos y stock: la lista a la izquierda, el kárdex del producto elegido a la derecha */
-.almacen {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 460px;
-  gap: var(--e5);
-  align-items: start;
+/* Productos y stock: lista y detalle. A la derecha, el kárdex del producto elegido. */
+.almacen__barra { display: flex; gap: var(--e3); align-items: center; margin-bottom: var(--e4); }
+.almacen__barra .busqueda { flex: 1; }
+.almacen__ver { color: inherit !important; text-decoration: none !important; }
+.almacen__ver strong { display: block; }
+
+/* Botones segmentados M3: dos o tres opciones excluyentes en una pieza */
+.segmentos { display: inline-flex; margin: 0; padding: 0; border: 0; }
+.segmentos a, .segmentos label {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--e2);
+  min-height: 40px; margin: 0; padding: 0 var(--e4);
+  border: 1px solid var(--contorno); color: var(--tinta);
+  font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; cursor: pointer;
 }
+.segmentos > :first-child, .segmentos legend + label { border-radius: var(--pastilla) 0 0 var(--pastilla); }
+.segmentos > :last-child { border-radius: 0 var(--pastilla) var(--pastilla) 0; }
+.segmentos > * + a, .segmentos label + label { border-left: 0; }
+.segmentos a:hover, .segmentos label:hover { background: var(--hoja-tenue); }
+.segmentos a .cifra { color: var(--tinta-suave); font-weight: 400; }
+.segmentos a[aria-current], .segmentos label:has(input:checked) { background: var(--sello-claro); color: var(--sello-oscuro); }
+.segmentos a[aria-current]::before, .segmentos label:has(input:checked)::before { content: 'check'; font-family: 'Material Symbols Outlined'; font-size: 18px; font-feature-settings: 'liga'; line-height: 1; }
+.segmentos input { position: absolute; opacity: 0; }
+.segmentos label:has(input:focus-visible) { outline: 2px solid var(--sello); outline-offset: 2px; }
+.segmentos--ancho { display: flex; }
+.segmentos--ancho label { flex: 1; }
 
-.almacen__cabeza { display: flex; gap: var(--e4); align-items: center; margin-bottom: var(--e4); }
-.almacen__cabeza .buscar { flex: 1; margin: 0; }
-
-/* Filtro de dos posiciones, como un interruptor */
-.filtro { display: flex; padding: 4px; background: var(--hoja-tenue); border-radius: 999px; }
-.filtro a {
-  padding: var(--e2) var(--e4); white-space: nowrap; border-radius: 999px;
-  text-decoration: none; color: var(--tinta-suave);
-  transition: background .15s, color .15s;
-}
-.filtro a .cifra { font-size: 14px; }
-.filtro a[aria-current] { background: var(--hoja); color: var(--tinta); font-weight: 700; box-shadow: var(--sombra); }
-
-.almacen__ver { text-decoration: none; }
-.almacen__ver:hover strong { text-decoration: underline; }
-.tabla tr.elegido td { background: var(--sello-claro); }
-.almacen__nota { font-size: 14px; margin-top: var(--e4); }
-.vacio { padding: var(--e6) 0; color: var(--tinta-suave); }
-
-/* El kárdex: la ficha del producto */
-.kardex { position: sticky; top: 88px; overflow: hidden; }
-.kardex__cabeza { padding: var(--e4) var(--e5); border-bottom: 1px dashed var(--renglon); background: var(--hoja-tenue); }
-.kardex__cabeza .miniatura { float: right; }
-.kardex__cabeza p { margin: var(--e1) 0 0; }
-.kardex__cabeza .kardex__rotulo { font-size: 13px; margin: 0 0 var(--e1); }
-.kardex__stock { display: flex; gap: var(--e6); margin: var(--e4) 0 0; clear: both; }
-.kardex__stock dt { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--tinta-suave); }
-.kardex__stock dd { margin: 0; font-size: 36px; font-weight: 700; line-height: 1.1; }
-.kardex__vacio { padding: var(--e6) var(--e5); text-align: center; }
-.kardex__vacio p { margin: 0; }
-.kardex__vacio .icono { margin-bottom: var(--e2); }
+/* El kárdex */
+.kardex__cabeza { display: flex; justify-content: space-between; align-items: start; gap: var(--e3); padding: var(--e4) var(--e5) var(--e3); }
+.kardex__titulo p { margin: 0; font-size: 13px; }
+.kardex__titulo h2 { font-size: 18px; margin: 2px 0; }
+.kardex__stock { display: flex; gap: var(--e6); margin: 0; padding: 0 var(--e5) var(--e4); border-bottom: 1px solid var(--renglon); }
+.kardex__stock dt { font-size: 12px; color: var(--tinta-suave); }
+.kardex__stock dd { margin: 0; font-size: 24px; line-height: 1.2; }
+.kardex__alerta { margin: 0; padding: var(--e2) var(--e5); font-size: 14px; border-bottom: 1px solid var(--renglon); }
+.kardex__alerta.falla { background: var(--falla-claro); }
+.kardex__alerta.aviso { background: var(--aviso-claro); }
+.kardex__cuerpo { overflow-y: auto; }
 
 .kardex__registrar { display: grid; gap: var(--e4); padding: var(--e4) var(--e5); border-bottom: 1px solid var(--renglon); }
-.kardex__campos { display: grid; grid-template-columns: 120px 1fr; gap: var(--e3); }
-.kardex__registrar .boton { justify-self: start; min-width: 160px; }
-.campo__error { margin: var(--e1) 0 0; font-size: 14px; }
+.kardex__campos { display: grid; grid-template-columns: 110px 1fr; gap: var(--e3); }
+.kardex__registrar .boton { width: 100%; }
+.campo__error { margin: var(--e1) 0 0; font-size: 13px; }
 
-/* Dos opciones excluyentes como un interruptor de dos posiciones */
-.eleccion { display: flex; margin: 0; padding: 0; border: 0; }
-.eleccion label {
-  flex: 1; margin: 0; padding: var(--e2) var(--e3);
-  border: 1px solid var(--renglon); color: var(--tinta);
-  font-size: 15px; text-align: center; cursor: pointer;
-  transition: background .15s;
-}
-.eleccion label:hover { background: var(--sello-claro); }
-.eleccion label:first-of-type { border-radius: var(--esquina-chica) 0 0 var(--esquina-chica); }
-.eleccion label:last-of-type { border-radius: 0 var(--esquina-chica) var(--esquina-chica) 0; border-left: 0; }
-.eleccion input { position: absolute; opacity: 0; }
-.eleccion label:has(input:checked) { background: var(--sello); border-color: var(--sello); color: #fff; font-weight: 700; }
-.eleccion label:has(input:focus-visible) { outline: 3px solid var(--sello); outline-offset: 2px; }
-
-.kardex__movs { border: 0; border-radius: 0; box-shadow: none; }
-.kardex__movs caption { text-align: left; font-size: 13px; padding: var(--e3) var(--e5) var(--e1); }
+.kardex__movs { margin: 0; }
+.kardex__movs caption { padding: var(--e4) var(--e5) var(--e1); font-size: 14px; }
 .kardex__movs th:first-child, .kardex__movs td:first-child { padding-left: var(--e5); }
 .kardex__movs th:last-child, .kardex__movs td:last-child { padding-right: var(--e5); }
-.kardex__movs td { font-size: 14px; height: 44px; }
 .kardex__fecha { font-size: 13px; line-height: 1.25; white-space: nowrap; }
 .kardex__detalle { display: block; font-size: 13px; }
 
-@media (max-width: 1000px) {
-  .almacen { grid-template-columns: 1fr; }
-  .kardex { position: static; }
-  .almacen__cabeza { flex-wrap: wrap; }
-}
+@media (max-width: 760px) { .almacen__barra { flex-wrap: wrap; } }

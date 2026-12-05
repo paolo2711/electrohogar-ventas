@@ -1,6 +1,4 @@
 /* Boleta de venta: una hoja angosta, centrada, que se imprime sin la barra del sistema */
-.acciones { display: flex; justify-content: center; gap: var(--e3); margin-bottom: var(--e5); }
-
 .boleta { width: min(480px, 100%); margin: 0 auto; padding: var(--e6); position: relative; }
 .boleta__cabeza { text-align: center; padding-bottom: var(--e4); border-bottom: 1px dashed var(--tinta-suave); }
 .boleta__cabeza p { margin: 0; }

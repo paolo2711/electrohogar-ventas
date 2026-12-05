@@ -13,6 +13,7 @@ db.sqlite3
 docs/simulaciones/salida/
 media/
 staticfiles/
+.ruff_cache/
 .env
 
 # Editores y sistema

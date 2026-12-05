@@ -2,63 +2,68 @@
 
 Todas las pantallas se arman con lo que dice este archivo. Si una pantalla necesita algo que aquí no está, primero se agrega aquí y después se usa.
 
+La base es Material Design 3 de Google: sus roles de color, su escala de letra y sus componentes (riel de navegación, botones, chips, barra de búsqueda, avisos). Sobre esa base van las decisiones propias de una tienda de seis personas.
+
 ## Personalidad: el mostrador de confianza
 
-ElectroHogar Delgado es una tienda familiar de un solo local en San Miguel, abierta en 2013. Hoy vende con lista de precios impresa y talonario. El sistema tiene que sentirse como esa misma tienda, ordenada, y no como un programa genérico.
+ElectroHogar Delgado es una tienda familiar de un solo local en San Miguel. Quien usa el sistema tiene al cliente delante, así que cada pantalla responde a una pregunta: ¿dónde miro y qué aprieto?
 
-Cuatro rasgos, y lo que cada uno decide:
+- **Directo.** Un solo botón relleno por pantalla, el de la acción principal: Cobrar, Imprimir, Registrar, Entrar. Lo demás va tonal, con contorno o como texto.
+- **Ordenado.** Cada pantalla tiene un lugar fijo para cada cosa: el menú a la izquierda, el título y su acción arriba, el trabajo en el centro.
+- **Ágil.** Búsqueda con teclado, cifras alineadas, botones de 40 px o más.
+- **Cercano.** Textos en castellano llano ("No alcanza el stock", no "Error 409").
 
-| Rasgo | Qué significa en pantalla |
+## Distribución
+
+| Parte | Qué va |
 |---|---|
-| **Cercano** | Fondo color papel en vez de blanco, textos en castellano llano ("No alcanza el stock", no "Error 409") |
-| **Directo** | Una sola acción principal por pantalla, con el único color fuerte. Nada de íconos decorativos |
-| **Ordenado** | Todo alineado a una grilla, cifras en columnas, separadores finos como los renglones del talonario |
-| **Ágil** | Quien la usa es un cajero con el cliente delante: búsqueda con teclado, precios grandes, botones de 48 px o más |
+| Riel de navegación (izquierda) | Panel, Vender, Historial, Stock y Ajustes, según los permisos del rol. Abajo, la inicial del usuario y Salir |
+| Cabecera | Arriba un rótulo pequeño (la fecha o de qué es la lista), el título de la pantalla, y a la derecha su acción y el nombre de quien atiende |
+| Contenido | Uno de los dos esquemas de M3 de abajo |
 
-## Referencias
+Los dos esquemas:
 
-- **El talonario y la boleta.** El panel de la venta se dibuja como una hoja de talonario: papel, renglones punteados y el total al pie, separado por una línea de tinta. El color de acento es el azul de la copia en papel carbón del talonario y se usa solo en el botón principal.
-- **La tarjeta de kárdex.** El control de existencias que llevan a mano muchas tiendas en el Perú: entradas, salidas y saldo en columnas. En la pantalla del encargado, la ficha de cada producto sigue ese formato, y es la única caja de esa pantalla.
-- **Square Point of Sale.** En su rediseño de 2026 la venta en curso queda siempre visible junto a la lista de productos, para armar el pedido con menos pasos ([notas de versión de Square](https://squareup.com/us/en/release-notes/release-notes-september-10th)). Tomamos esa distribución: productos a la izquierda, venta a la derecha.
-- **Atkinson Hyperlegible.** Tipografía del Braille Institute pensada para que cada letra se distinga de las demás, incluso con poca vista o con prisa. Es libre (SIL OFL 1.1) y tiene versión monoespaciada para cifras y códigos ([Braille Institute](https://www.brailleinstitute.org/freefont/)).
+- **Lista y detalle** (Historial, Stock). La lista a la izquierda; al elegir una fila, su detalle a la derecha. Si no hay nada elegido, el panel derecho muestra el resumen del día o una indicación.
+- **Panel de apoyo** (Vender). Lo que se busca a la izquierda; la venta en curso a la derecha, siempre a la vista, con el total y Cobrar. Debajo, en segundo plano, lo ya cobrado hoy.
+
+El Panel del gerente va de lo general a lo particular: las cifras de hoy en una franja, después la semana y lo que hay que pedir, y al final lo más vendido y las últimas ventas.
+
+Debajo de 1100 px los dos paneles se apilan; debajo de 760 px el riel pasa a ser una barra abajo.
 
 ## Colores
 
-Se usan solo estas variables (en `static/css/base.css`). Ningún color se escribe suelto en una plantilla.
+Se usan solo las variables de `static/css/base.css`. Ningún color se escribe suelto en una plantilla.
 
-| Variable | Valor | Uso |
+| Variable | Rol en M3 | Uso |
 |---|---|---|
-| `--papel` | `#F1F3F5` | Fondo de la página |
-| `--hoja` | `#FAFBFC` | Paneles y tablas, como una hoja sobre el mostrador |
-| `--renglon` | `#D5DBE1` | Bordes y separadores |
-| `--tinta` | `#221E19` | Texto principal |
-| `--tinta-suave` | `#6A6158` | Texto secundario, etiquetas |
-| `--sello` | `#1F4E8C` | Acción principal y lo que hay que mirar primero. Solo uno por pantalla |
-| `--sello-oscuro` | `#173B6B` | El mismo botón al pasar el mouse o al presionarlo |
-| `--sello-claro` | `#DCE6F3` | Fondo de la fila seleccionada |
-| `--bien` | `#2E6B45` | Confirmaciones ("Venta confirmada") |
-| `--aviso` | `#8A6414` | Stock bajo el mínimo |
-| `--falla` | `#9B2C2C` | Errores y stock insuficiente |
+| `--papel` | surface | Fondo de la aplicación |
+| `--hoja` | surface container lowest | Paneles y tablas |
+| `--hoja-tenue`, `--hoja-alta` | surface container | Fila al pasar el mouse, buscador |
+| `--renglon` | outline variant | Bordes y separadores |
+| `--contorno` | outline | Campos y botones con contorno |
+| `--tinta`, `--tinta-suave` | on surface | Texto principal y secundario |
+| `--sello` | primary | El botón principal y lo elegido en el riel |
+| `--sello-claro` | secondary container | Botón tonal, chip elegido, fila elegida |
+| `--aviso`, `--falla` | | Stock en el mínimo, agotado, anulada |
 
-Los estados se dicen con texto y, si hace falta, con el color del texto. No se usan píldoras de colores ni el semáforo verde, amarillo y rojo.
+**El color de estado solo marca lo que se sale de lo normal.** Una venta cobrada o un stock suficiente van sin color; agotado, en el mínimo y anulada llevan un punto y el texto en su color.
 
-Contraste comprobado: `--tinta` y `--tinta-suave` sobre `--papel` superan 4,5:1, y el texto blanco sobre `--sello` también.
+## Letra
 
-## Tipografía
+Roboto en todo, con cifras tabulares para que los montos se alineen en columna. Títulos de pantalla 24 px, de panel 16 a 18 px, cuerpo 14 a 16 px. El total de la venta, 32 px.
 
-| Para | Letra | Tamaño |
-|---|---|---|
-| Textos, botones, títulos | Atkinson Hyperlegible Next | 16 px el cuerpo; títulos 20 y 28 px en peso 700 |
-| Precios, cantidades, códigos de producto, números de venta | Atkinson Hyperlegible Mono | 16 px en tablas; el total de la venta 40 px |
+Las cifras van alineadas a la derecha y con dos decimales: `S/ 2 199.00`.
 
-Las cifras siempre alineadas a la derecha y con dos decimales: `S/ 2 199.00`.
+## Forma
 
-## Espacio y forma
+- Espacios en múltiplos de 4 px: 4, 8, 12, 16, 24, 32, 48.
+- Paneles planos con borde fino y esquinas de 12 px. La sombra queda para lo que flota (los avisos).
+- Botones en píldora; campos con esquina de 4 px.
+- Iconos Material Symbols solo donde reemplazan una palabra (el menú, cerrar, quitar, día anterior). Nada de iconos encima de cada título.
 
-- Base de 4 px. Espacios permitidos: 4, 8, 12, 16, 24, 32, 48.
-- Esquinas de 3 px, casi rectas, como el papel.
-- Bordes de 1 px en `--renglon` en vez de sombras. La única sombra es el anillo de foco del teclado.
-- Botones y filas clicables de 48 px de alto como mínimo; el botón principal, 56 px.
+## Avisos
+
+Los mensajes salen abajo, como el snackbar de M3. Los de éxito se van solos a los 6 segundos; los de error y el de la venta cobrada, que trae el enlace a la boleta, se quedan hasta cerrarlos.
 
 ## Teclado
 
@@ -66,21 +71,20 @@ Las cifras siempre alineadas a la derecha y con dos decimales: `S/ 2 199.00`.
 |---|---|
 | `/` | Lleva el cursor a la búsqueda |
 | `Enter` en la búsqueda | Agrega a la venta el primer producto encontrado |
-| `F9` | Confirma el cobro |
+| `F9` | Cobra la venta |
 
-Los atajos se muestran al lado del botón que reemplazan.
+Los atajos se muestran al lado de lo que reemplazan.
 
 ## Lo que no va
 
-Son los recursos que más delatan una interfaz hecha con plantilla o generada automáticamente. Los sacamos de un catálogo de esos patrones ([Wystack, anti-patterns](https://cdn.jsdelivr.net/npm/@wystack/agent-kit@0.12.0/wystack-agent-kit/references/anti-patterns.md)) y de la revisión de la primera pantalla (issue #30).
+- Todos los botones como principales, o dos botones rellenos en la misma pantalla.
+- Tablas una debajo de otra sin decir cuál mirar. Los resúmenes van en el panel lateral.
+- Bordes gruesos de color en un solo lado de una caja.
+- Tarjetas de cifras con fondo de color, píldoras de colores para estados normales, el semáforo verde, amarillo y rojo.
+- Degradados, vidrio esmerilado, sombras grandes, emojis, ilustraciones.
+- Textos genéricos: "Aceptar", "Enviar", "Algo salió mal". Cada botón dice lo que hace y cada error dice qué pasó y qué hacer.
 
-- **Borde grueso de color en un solo lado** de una caja, arriba o a la izquierda. Para separar se usan líneas finas completas en `--renglon` o `--tinta`.
-- **El nombre de la tienda en dos colores.** Va entero en `--tinta`.
-- **Todo centrado.** Las pantallas se alinean a la izquierda; centrar solo cuando de verdad hay una sola cosa que mirar.
-- **Todo dentro de tarjetas**, y menos aún tarjetas dentro de tarjetas. Un formulario va directo sobre el papel. La única caja de la pantalla de venta es el talonario, porque representa una hoja.
-- **Blanco o negro puros.** El texto sobre el sello va en `--hoja`, y el texto oscuro es `--tinta`.
-- **Todos los botones como principales.** Uno por pantalla.
-- **Mensajes en caja con barra de color.** Un mensaje es una frase en el color de su estado.
-- **La letra monoespaciada como adorno "técnico".** Aquí se usa solo para cifras y códigos, donde alinea columnas.
-- Degradados, brillos, vidrio esmerilado, sombras grandes, emojis, ilustraciones, íconos encima de cada título, esquinas muy redondeadas, píldoras de colores y animaciones que no informen algo.
-- Textos genéricos: "Aceptar", "Enviar", "Algo salió mal". Cada botón dice lo que hace ("Cobrar", "Entrar") y cada error dice qué pasó y qué hacer.
+## Referencias
+
+- [Material Design 3](https://m3.material.io/): layouts canónicos (lista y detalle, panel de apoyo), riel de navegación, botones, chips, barra de búsqueda y snackbar.
+- [Square Point of Sale](https://squareup.com/us/en/release-notes/release-notes-september-10th): la venta en curso siempre visible junto a la lista de productos.

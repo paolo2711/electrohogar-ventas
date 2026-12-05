@@ -31,7 +31,7 @@ def confirmar_venta(venta, cajero):
 
     venta.total = venta.calcular_total()
     venta.estado = Venta.CONFIRMADA
-    # La venta cuenta desde que se cobra, no desde que se agregó el primer producto (#37).
+    # la venta cuenta desde que se cobra, no desde que se agrego el primer producto
     venta.fecha = timezone.now()
     venta.save(update_fields=['total', 'estado', 'fecha'])
     return venta

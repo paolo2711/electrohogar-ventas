@@ -3,48 +3,43 @@
 
 {% block titulo %}Panel · ElectroHogar Ventas{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{% static 'css/panel.css' %}">{% endblock %}
+{% block rotulo %}{{ hoy|date:"l j \d\e F" }}{% endblock %}
+{% block encabezado %}Panel de la tienda{% endblock %}
+{% block acciones %}<a class="boton" href="{% url 'ventas:del_dia' %}">Ver el historial</a>{% endblock %}
 
 {% block contenido %}
-<header class="panel__cabeza">
-  <div>
-    <h1>Panel de la tienda</h1>
-    <p class="suave">{{ hoy|date:"l j \d\e F" }}</p>
-  </div>
-  <a class="boton" href="{% url 'ventas:del_dia' %}">Ver el historial <span class="icono" aria-hidden="true">arrow_forward</span></a>
-</header>
-
-<section class="kpis" aria-label="Resumen de hoy">
-  <article class="kpi kpi--destacado">
-    <p class="kpi__rotulo"><span class="icono" aria-hidden="true">payments</span> Cobrado hoy</p>
-    <p class="kpi__valor cifra">{{ cobrado|soles }}</p>
-    <p class="kpi__nota">
+<section class="cifras tarjeta" aria-label="Resumen de hoy">
+  <div class="cifra-hoy cifra-hoy--principal">
+    <p class="cifra-hoy__rotulo">Cobrado hoy</p>
+    <p class="cifra-hoy__valor cifra">{{ cobrado|soles }}</p>
+    <p class="cifra-hoy__nota">
       {% if cambio is None %}Ayer no hubo ventas para comparar
-      {% elif cambio > 0 %}<span class="icono" aria-hidden="true">trending_up</span> {{ cambio_abs }}% más que ayer
-      {% elif cambio < 0 %}<span class="icono" aria-hidden="true">trending_down</span> {{ cambio_abs }}% menos que ayer
+      {% elif cambio > 0 %}<span class="bien">▲ {{ cambio_abs }}%</span> frente a ayer
+      {% elif cambio < 0 %}<span class="falla">▼ {{ cambio_abs }}%</span> frente a ayer
       {% else %}Igual que ayer{% endif %}
     </p>
-  </article>
-  <article class="kpi">
-    <p class="kpi__rotulo"><span class="icono" aria-hidden="true">receipt_long</span> Ventas</p>
-    <p class="kpi__valor cifra">{{ cuantas }}</p>
-    <p class="kpi__nota suave">{% if anuladas %}{{ anuladas }} anulada{{ anuladas|pluralize }}{% else %}Ninguna anulada{% endif %}</p>
-  </article>
-  <article class="kpi">
-    <p class="kpi__rotulo"><span class="icono" aria-hidden="true">sell</span> Ticket promedio</p>
-    <p class="kpi__valor cifra">{{ ticket|soles }}</p>
-    <p class="kpi__nota suave">Por venta cobrada</p>
-  </article>
-  <article class="kpi">
-    <p class="kpi__rotulo"><span class="icono" aria-hidden="true">savings</span> Ganancia estimada</p>
-    <p class="kpi__valor cifra bien">{{ ganancia|soles }}</p>
-    <p class="kpi__nota suave">Precio menos costo de lo vendido hoy</p>
-  </article>
+  </div>
+  <div class="cifra-hoy">
+    <p class="cifra-hoy__rotulo">Ventas</p>
+    <p class="cifra-hoy__valor cifra">{{ cuantas }}</p>
+    <p class="cifra-hoy__nota">{% if anuladas %}<span class="falla">{{ anuladas }} anulada{{ anuladas|pluralize }}</span>{% else %}Ninguna anulada{% endif %}</p>
+  </div>
+  <div class="cifra-hoy">
+    <p class="cifra-hoy__rotulo">Ticket promedio</p>
+    <p class="cifra-hoy__valor cifra">{{ ticket|soles }}</p>
+    <p class="cifra-hoy__nota">Por venta cobrada</p>
+  </div>
+  <div class="cifra-hoy">
+    <p class="cifra-hoy__rotulo">Ganancia estimada</p>
+    <p class="cifra-hoy__valor cifra">{{ ganancia|soles }}</p>
+    <p class="cifra-hoy__nota">Precio menos costo</p>
+  </div>
 </section>
 
 <div class="panel">
-  <section class="tarjeta panel__bloque" aria-label="Ventas de los últimos 7 días">
+  <section class="tarjeta panel__bloque panel__bloque--ancho" aria-labelledby="t-semana">
     <header class="panel__titulo">
-      <h2>Últimos 7 días</h2>
+      <h2 id="t-semana">Últimos 7 días</h2>
       <p class="suave cifra">{{ total_semana|soles }}</p>
     </header>
     <ol class="barras">
@@ -58,36 +53,19 @@
     </ol>
   </section>
 
-  <section class="tarjeta panel__bloque" aria-label="Productos más vendidos">
-    <header class="panel__titulo"><h2>Lo más vendido</h2><p class="suave">Esta semana</p></header>
-    {% if mas_vendidos %}
-    <ol class="ranking">
-      {% for p in mas_vendidos %}
-      <li>
-        <span class="ranking__puesto cifra">{{ forloop.counter }}</span>
-        <span class="miniatura" style="--tono: {{ p.producto__categoria__nombre|tono }}"><span class="icono">{{ p.producto__categoria__nombre|icono }}</span></span>
-        <span class="ranking__que"><strong>{{ p.producto__nombre }}</strong><span class="suave">{{ p.producto__marca }} {{ p.producto__modelo }}</span></span>
-        <span class="ranking__cifras cifra"><strong>{{ p.unidades }} u.</strong><span class="suave">{{ p.importe|soles }}</span></span>
-      </li>
-      {% endfor %}
-    </ol>
-    {% else %}
-    <p class="vacio">Todavía no hay ventas esta semana.</p>
-    {% endif %}
-  </section>
-
-  <section class="tarjeta panel__bloque" aria-label="Productos por pedir">
+  <section class="tarjeta panel__bloque" aria-labelledby="t-pedir">
     <header class="panel__titulo">
-      <h2>Por pedir</h2>
-      {% if cuantos_por_pedir %}<span class="insignia insignia--aviso">{{ cuantos_por_pedir }} en el mínimo</span>{% endif %}
+      <h2 id="t-pedir">Por pedir</h2>
+      {% if cuantos_por_pedir %}<a href="{% url 'inventario:productos' %}?ver=pedir">Ver los {{ cuantos_por_pedir }}</a>{% endif %}
     </header>
     {% if por_pedir %}
-    <ul class="alertas">
+    <ul class="filas">
       {% for p in por_pedir %}
       <li>
-        <span class="miniatura" style="--tono: {{ p.categoria|tono }}"><span class="icono">{{ p.categoria|icono }}</span></span>
-        <span class="ranking__que"><strong>{{ p.nombre }}</strong><span class="suave">{{ p.marca }} {{ p.modelo }}</span></span>
-        {% if p.stock_actual == 0 %}<span class="insignia insignia--falla">Agotado</span>{% else %}<span class="insignia insignia--aviso">Quedan {{ p.stock_actual }}</span>{% endif %}
+        <a href="{% url 'inventario:productos' %}?ver=pedir&p={{ p.pk }}">
+          <span class="filas__que"><strong>{{ p.nombre }}</strong><span class="suave">{{ p.marca }} {{ p.modelo }}</span></span>
+          {% if p.stock_actual == 0 %}<span class="insignia insignia--falla">Agotado</span>{% else %}<span class="insignia insignia--aviso">Quedan {{ p.stock_actual }}</span>{% endif %}
+        </a>
       </li>
       {% endfor %}
     </ul>
@@ -96,15 +74,36 @@
     {% endif %}
   </section>
 
-  <section class="tarjeta panel__bloque" aria-label="Últimas ventas de hoy">
-    <header class="panel__titulo"><h2>Últimas ventas</h2><p class="suave">Hoy</p></header>
+  <section class="tarjeta panel__bloque panel__bloque--ancho" aria-labelledby="t-mas">
+    <header class="panel__titulo"><h2 id="t-mas">Lo más vendido</h2><p class="suave">Esta semana</p></header>
+    {% if mas_vendidos %}
+    <table class="tabla tabla--simple">
+      <thead><tr><th>Producto</th><th class="num">Unidades</th><th class="num">Cobrado</th></tr></thead>
+      <tbody>
+        {% for p in mas_vendidos %}
+        <tr>
+          <td><strong>{{ p.producto__nombre }}</strong> <span class="suave">{{ p.producto__marca }}</span></td>
+          <td class="num">{{ p.unidades }}</td>
+          <td class="num">{{ p.importe|soles }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="vacio">Todavía no hay ventas esta semana.</p>
+    {% endif %}
+  </section>
+
+  <section class="tarjeta panel__bloque" aria-labelledby="t-ultimas">
+    <header class="panel__titulo"><h2 id="t-ultimas">Últimas ventas</h2><p class="suave">Hoy</p></header>
     {% if recientes %}
-    <ul class="alertas">
+    <ul class="filas">
       {% for v in recientes %}
       <li>
-        <span class="cifra suave">{{ v.fecha|date:"H:i" }}</span>
-        <span class="ranking__que"><strong><a href="{% url 'ventas:del_dia' %}?v={{ v.pk }}">N.º {{ v.pk|stringformat:"04d" }}</a></strong><span class="suave">{{ v.cajero.first_name|default:v.cajero.username }} · {{ v.unidades }} unid.</span></span>
-        <strong class="cifra">{{ v.total|soles }}</strong>
+        <a href="{% url 'ventas:del_dia' %}?v={{ v.pk }}">
+          <span class="filas__que"><strong class="cifra">N.º {{ v.pk|stringformat:"04d" }}</strong><span class="suave cifra">{{ v.fecha|date:"H:i" }} · {{ v.cajero.first_name|default:v.cajero.username }}</span></span>
+          <span class="cifra">{{ v.total|soles }}</span>
+        </a>
       </li>
       {% endfor %}
     </ul>

@@ -53,7 +53,7 @@ MIDDLEWARE = [
 ]
 
 # En producción WhiteNoise sirve los estáticos que junta collectstatic en la imagen.
-# En desarrollo los sirve runserver, y la carpeta staticfiles no existe (#55).
+# en desarrollo los sirve runserver y la carpeta staticfiles no existe
 if not DEBUG:
     MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
 

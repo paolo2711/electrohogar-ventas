@@ -1,4 +1,4 @@
-// Atajos de la pantalla de venta (ver docs/identidad-visual.md):
+// atajos de la pantalla de venta (ver docs/identidad-visual.md):
 //   /      lleva el cursor a la búsqueda
 //   Enter  en la búsqueda ya hecha, agrega el primer producto de la lista
 //   F9     cobra la venta

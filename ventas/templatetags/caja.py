@@ -25,8 +25,3 @@ def icono(categoria):
     nombre = str(categoria or '').lower()
     return next((simbolo for palabra, simbolo in ICONOS if palabra in nombre), 'inventory_2')
 
-
-@register.filter
-def tono(categoria):
-    """Un matiz de 0 a 359 que siempre es el mismo para la misma categoría."""
-    return sum(ord(c) * (i + 1) for i, c in enumerate(str(categoria or ''))) % 360

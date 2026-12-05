@@ -28,6 +28,11 @@ class InicioDeSesion(TestCase):
         r = self.client.get(reverse('inicio'))
         self.assertRedirects(r, reverse('entrar') + '?next=/')
 
+    def test_sin_sesion_ninguna_pantalla_queda_en_blanco(self):
+        for nombre in ('ventas:venta', 'ventas:del_dia', 'ventas:panel', 'inventario:productos'):
+            url = reverse(nombre)
+            self.assertRedirects(self.client.get(url), reverse('entrar') + f'?next={url}', msg_prefix=nombre)
+
 
 class ModeloDeDatos(TestCase):
     def test_el_esquema_documentado_coincide_con_los_modelos(self):
