@@ -174,3 +174,19 @@ class PantallaDeInventario(TestCase):
         self.assertNotContains(r, 'id="registrar"')
         self.assertEqual(self.registrar(self.cocina, tipo='ingreso', cantidad=4).status_code, 403)
         self.assertEqual(self.stock(self.cocina), 0)
+
+
+class ConsultasDeProductos(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command('cargar_demo', stdout=StringIO())
+
+    def test_buscar_mira_codigo_nombre_marca_y_modelo(self):
+        for texto in ('PEQ-001', 'licuadora', 'oster', 'BLSTMB'):
+            self.assertIn('PEQ-001', Producto.objects.buscar(texto).values_list('codigo', flat=True), texto)
+
+    def test_una_categoria_sin_productos_activos_no_sale(self):
+        categoria = Producto.objects.get(codigo='PEQ-001').categoria
+        categoria.productos.update(activo=False)
+        self.assertFalse(Producto.objects.activos().filter(categoria=categoria).exists())
+        self.assertNotIn(categoria, Categoria.objects.con_productos())
