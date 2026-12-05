@@ -1,0 +1,45 @@
+name: Error
+description: Algo del sistema no hace lo que debería
+labels: ["bug"]
+body:
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos
+      description: Con qué usuario entraste y qué hiciste, en orden
+      placeholder: |
+        1. Entrar con mquispe
+        2. Agregar una licuadora
+        3. Cobrar
+    validations:
+      required: true
+  - type: textarea
+    id: paso
+    attributes:
+      label: Qué pasó
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué esperabas
+    validations:
+      required: true
+  - type: dropdown
+    id: pantalla
+    attributes:
+      label: Pantalla
+      options:
+        - Vender
+        - Historial
+        - Stock
+        - Panel
+        - Boleta
+        - Entrar
+        - Administración
+        - Otra
+  - type: textarea
+    id: captura
+    attributes:
+      label: Captura
+      description: Si tienes una, pégala aquí
