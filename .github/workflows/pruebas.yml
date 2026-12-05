@@ -26,6 +26,9 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r requirements.txt
 
+      - name: Revisar el estilo del código
+        run: pip install ruff && ruff check .
+
       - name: Revisar la configuración
         run: python manage.py check
 
