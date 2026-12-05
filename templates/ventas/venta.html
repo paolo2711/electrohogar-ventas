@@ -11,7 +11,7 @@
 <div class="caja">
 
   <section class="productos" aria-label="Productos">
-    <form method="get" class="busqueda" role="search">
+    <form method="get" class="busqueda" role="search" data-en-vivo="#fichas, #resultados">
       <span class="icono" aria-hidden="true">search</span>
       <label for="q" class="oculto">Buscar producto</label>
       <input class="campo" id="q" name="q" value="{{ q }}" data-buscado="{{ q }}"
@@ -20,13 +20,14 @@
       {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
     </form>
 
-    <nav class="fichas" aria-label="Categorías">
+    <nav class="fichas" id="fichas" aria-label="Categorías">
       <a class="ficha" href="{{ base }}{% if q %}?q={{ q|urlencode }}{% endif %}" {% if not cat %}aria-current="true"{% endif %}>Todas</a>
       {% for c in categorias %}
       <a class="ficha" href="{{ base }}?cat={{ c.pk }}{% if q %}&q={{ q|urlencode }}{% endif %}" {% if c.pk == cat %}aria-current="true"{% endif %}>{{ c.nombre }}</a>
       {% endfor %}
     </nav>
 
+    <div id="resultados">
     {% if productos %}
     <table class="tabla">
       <thead>
@@ -60,6 +61,7 @@
     {% else %}
     <p class="vacio tarjeta">No hay productos que coincidan{% if q %} con «{{ q }}»{% endif %}.</p>
     {% endif %}
+    </div>
   </section>
 
   <div class="caja__lado">
@@ -133,4 +135,4 @@
 </div>
 {% endblock %}
 
-{% block scripts %}<script src="{% static 'js/venta.js' %}"></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/buscar.js' %}"></script><script src="{% static 'js/venta.js' %}"></script>{% endblock %}

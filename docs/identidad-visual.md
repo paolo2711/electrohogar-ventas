@@ -70,6 +70,7 @@ Los mensajes salen abajo, como el snackbar de M3. Los de éxito se van solos a l
 | Tecla | Qué hace |
 |---|---|
 | `/` | Lleva el cursor a la búsqueda |
+| Escribir en la búsqueda | Filtra la lista al cuarto de segundo, sin recargar la página ni perder el cursor |
 | `Enter` en la búsqueda | Agrega a la venta el primer producto encontrado |
 | `F9` | Cobra la venta |
 

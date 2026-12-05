@@ -14,6 +14,7 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 
 ### Corregido
 
+- El buscador de Vender y de Stock no filtraba hasta presionar Enter; ahora filtra mientras se escribe (#71).
 - Sin sesión, Vender, Historial, Stock y Panel salían en blanco; ahora mandan a Entrar (#82).
 - En el filtro de cajas del historial aparecía quien solo tenía una venta a medias (#82).
 - La fecha del historial salía como mes/día en navegadores en inglés: la página declara `es-PE` y las capturas se sacan en español (#72).
