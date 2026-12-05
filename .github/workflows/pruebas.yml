@@ -1,4 +1,4 @@
-# Corre la revisión de Django y las pruebas en cada push y en cada pull request
+# Corre la revisión de Django, las pruebas y el docker compose en cada push y en cada pull request
 # hacia develop y main. Si algo falla, la PR lo muestra antes de fusionar.
 # entrega.yml también lo llama antes de publicar una versión.
 name: Pruebas
@@ -37,3 +37,36 @@ jobs:
 
       - name: Correr las pruebas
         run: python manage.py test -v 2
+
+  contenedores:
+    # Levanta la app y PostgreSQL con docker compose y entra como lo haría alguien de la tienda
+    runs-on: ubuntu-latest
+    steps:
+      - name: Traer el código
+        uses: actions/checkout@v4
+
+      - name: Levantar la app y la base
+        run: docker compose up --build --detach --wait
+
+      - name: Cargar los datos de prueba
+        run: docker compose exec -T web python manage.py cargar_demo
+
+      - name: Entrar con la cajera y abrir la venta
+        run: |
+          curl -fsS -c cookies -b cookies http://localhost:8000/entrar/ -o entrar.html
+          TOKEN=$(grep -o 'name="csrfmiddlewaretoken" value="[^"]*"' entrar.html | sed 's/.*value="//; s/"$//')
+          DESTINO=$(curl -fsS -L -c cookies -b cookies -e http://localhost:8000/entrar/ \
+            -d "csrfmiddlewaretoken=$TOKEN&username=mquispe&password=electrohogar2026" \
+            -o /dev/null -w "%{url_effective}" http://localhost:8000/entrar/)
+          echo "Después de entrar quedó en $DESTINO"
+          [[ "$DESTINO" == */venta/ ]]
+          curl -fsS -b cookies http://localhost:8000/venta/ | grep -q "Venta nueva"
+          curl -fsS -o /dev/null http://localhost:8000/static/css/base.css
+
+      - name: Ver qué pasó si falló
+        if: failure()
+        run: docker compose logs
+
+      - name: Bajar todo
+        if: always()
+        run: docker compose down --volumes
