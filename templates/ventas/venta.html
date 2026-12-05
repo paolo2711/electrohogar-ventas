@@ -1,56 +1,56 @@
 {% extends 'base.html' %}
 {% load static caja %}
 
-{% block titulo %}Venta · ElectroHogar Ventas{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{% static 'css/venta.css' %}">{% endblock %}
+{% block titulo %}Vender · ElectroHogar Ventas{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/talonario.css' %}"><link rel="stylesheet" href="{% static 'css/venta.css' %}">{% endblock %}
+{% block rotulo %}{% now "l j \d\e F" %}{% endblock %}
+{% block encabezado %}Vender{% endblock %}
 
 {% block contenido %}
 {% url 'ventas:venta' as base %}
-{% if ultima %}
-<p class="boleta-lista"><a class="boton boton--principal" href="{% url 'ventas:boleta' ultima.pk %}" target="_blank" rel="noopener"><span class="icono" aria-hidden="true">print</span> Imprimir boleta N.º {{ ultima.pk|stringformat:"04d" }}</a></p>
-{% endif %}
 <div class="caja">
 
   <section class="productos" aria-label="Productos">
-    <form method="get" class="buscar" role="search">
-      <label for="q">Buscar producto <span class="atajo">/</span></label>
-      <input class="campo campo--grande" id="q" name="q" value="{{ q }}" data-buscado="{{ q }}"
-             placeholder="Código, nombre o marca" autocomplete="off" autofocus>
+    <form method="get" class="busqueda" role="search">
+      <span class="icono" aria-hidden="true">search</span>
+      <label for="q" class="oculto">Buscar producto</label>
+      <input class="campo" id="q" name="q" value="{{ q }}" data-buscado="{{ q }}"
+             placeholder="Buscar por código, nombre o marca" autocomplete="off" autofocus>
+      <span class="atajo busqueda__atajo" title="Presiona / para buscar">/</span>
       {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
     </form>
 
     <nav class="fichas" aria-label="Categorías">
       <a class="ficha" href="{{ base }}{% if q %}?q={{ q|urlencode }}{% endif %}" {% if not cat %}aria-current="true"{% endif %}>Todas</a>
       {% for c in categorias %}
-      <a class="ficha" href="{{ base }}?cat={{ c.pk }}{% if q %}&q={{ q|urlencode }}{% endif %}" {% if c.pk == cat %}aria-current="true"{% endif %}><span class="icono" aria-hidden="true">{{ c|icono }}</span> {{ c.nombre }}</a>
+      <a class="ficha" href="{{ base }}?cat={{ c.pk }}{% if q %}&q={{ q|urlencode }}{% endif %}" {% if c.pk == cat %}aria-current="true"{% endif %}>{{ c.nombre }}</a>
       {% endfor %}
     </nav>
 
     {% if productos %}
     <table class="tabla">
       <thead>
-        <tr><th>Código</th><th>Producto</th><th class="num">Stock</th><th class="num">Precio</th><th></th></tr>
+        <tr><th>Producto</th><th class="num">Stock</th><th class="num">Precio</th><th><span class="oculto">Agregar</span></th></tr>
       </thead>
       <tbody>
         {% for p in productos %}
-        <tr>
-          <td class="cifra suave">{{ p.codigo }}</td>
+        <tr{% if p.stock_actual == 0 %} class="agotado"{% endif %}>
           <td>
             <span class="producto">
-              <span class="miniatura" style="--tono: {{ p.categoria|tono }}">{% if p.imagen %}<img src="{{ p.imagen.url }}" alt="">{% else %}<span class="icono" aria-hidden="true">{{ p.categoria|icono }}</span>{% endif %}</span>
-              <span><strong>{{ p.nombre }}</strong> <span class="suave">{{ p.marca }} {{ p.modelo }}</span></span>
+              <span class="miniatura">{% if p.imagen %}<img src="{{ p.imagen.url }}" alt="">{% else %}<span class="icono" aria-hidden="true">{{ p.categoria|icono }}</span>{% endif %}</span>
+              <span><strong>{{ p.nombre }}</strong><span class="suave">{{ p.marca }} {{ p.modelo }} · <span class="cifra">{{ p.codigo }}</span></span></span>
             </span>
           </td>
           <td class="num">
             {% if p.stock_actual == 0 %}<span class="insignia insignia--falla">Agotado</span>
-            {% elif p.bajo_minimo %}<span class="insignia insignia--aviso">{{ p.stock_actual }}</span>
+            {% elif p.bajo_minimo %}<span class="insignia insignia--aviso">Quedan {{ p.stock_actual }}</span>
             {% else %}{{ p.stock_actual }}{% endif %}
           </td>
-          <td class="num"><strong>{{ p.precio_venta|soles }}</strong></td>
+          <td class="num precio">{{ p.precio_venta|soles }}</td>
           <td class="accion">
             <form method="post" action="{% url 'ventas:agregar' p.pk %}">
-              {% csrf_token %}<input type="hidden" name="q" value="{{ q }}">{% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
-              <button class="boton agregar" {% if p.stock_actual == 0 %}disabled{% endif %}><span class="icono" aria-hidden="true">add_shopping_cart</span> Agregar</button>
+              {% csrf_token %}{% include 'ventas/_filtros.html' %}
+              <button class="boton boton--tonal boton--chico agregar" {% if p.stock_actual == 0 %}disabled{% endif %} aria-label="Agregar {{ p.nombre }}"><span class="icono" aria-hidden="true">add</span> Agregar</button>
             </form>
           </td>
         </tr>
@@ -58,77 +58,76 @@
       </tbody>
     </table>
     {% else %}
-    <p class="vacio">No hay productos que coincidan{% if q %} con «{{ q }}»{% endif %}.</p>
+    <p class="vacio tarjeta">No hay productos que coincidan{% if q %} con «{{ q }}»{% endif %}.</p>
     {% endif %}
   </section>
 
   <div class="caja__lado">
-  <aside class="talonario tarjeta" aria-label="Venta en curso">
-    <header class="talonario__cabeza">
-      <h2>{% if venta %}Venta <span class="cifra">N.º {{ venta.pk|stringformat:"04d" }}</span>{% else %}Venta nueva{% endif %}</h2>
-      <p class="suave">{% now "d/m/Y H:i" %} · Caja: {{ user.get_full_name|default:user.username }}</p>
-    </header>
+    <aside class="talonario tarjeta" aria-label="Venta en curso">
+      <header class="talonario__cabeza">
+        <h2>{% if venta %}Venta <span class="cifra">N.º {{ venta.pk|stringformat:"04d" }}</span>{% else %}Venta nueva{% endif %}</h2>
+        {% if unidades %}<span class="suave">{{ unidades }} unidad{{ unidades|pluralize:"es" }}</span>{% endif %}
+      </header>
 
-    {% if detalles %}
-    <ol class="renglones">
-      {% for d in detalles %}
-      <li class="renglon">
-        <div class="renglon__que">
-          <strong>{{ d.producto.nombre }}</strong>
-          <span class="suave">{{ d.producto.marca }} {{ d.producto.modelo }}</span>
-          <span class="suave cifra">{{ d.cantidad }} × {{ d.precio_unitario|soles }}</span>
+      {% if detalles %}
+      <ol class="renglones">
+        {% for d in detalles %}
+        <li class="renglon">
+          <div class="renglon__que">
+            <strong>{{ d.producto.nombre }}</strong>
+            <span class="suave">{{ d.producto.marca }} {{ d.producto.modelo }} · <span class="cifra">{{ d.precio_unitario|soles }} c/u</span></span>
+          </div>
+          <span class="renglon__monto cifra">{{ d.subtotal|soles }}</span>
+          <div class="renglon__cambiar">
+            <div class="contador" role="group" aria-label="Cantidad de {{ d.producto.nombre }}">
+              <form method="post" action="{% url 'ventas:quitar' d.pk %}">{% csrf_token %}{% include 'ventas/_filtros.html' %}<button aria-label="Una unidad menos"><span class="icono" aria-hidden="true">remove</span></button></form>
+              <span class="cifra">{{ d.cantidad }}</span>
+              <form method="post" action="{% url 'ventas:agregar' d.producto.pk %}">{% csrf_token %}{% include 'ventas/_filtros.html' %}<button aria-label="Una unidad más"><span class="icono" aria-hidden="true">add</span></button></form>
+            </div>
+            <form method="post" action="{% url 'ventas:quitar' d.pk %}">{% csrf_token %}{% include 'ventas/_filtros.html' %}<input type="hidden" name="todo" value="1"><button class="boton boton--icono boton--chico" aria-label="Quitar {{ d.producto.nombre }}" title="Quitar"><span class="icono" aria-hidden="true">delete</span></button></form>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p class="panel-vacio">Busca un producto y presiona <strong>Agregar</strong>. Aquí se arma la venta.</p>
+      {% endif %}
+
+      <footer class="talonario__pie">
+        <div class="total">
+          <span>Total</span>
+          <strong class="cifra">{{ total|soles }}</strong>
         </div>
-        <span class="renglon__monto cifra">{{ d.subtotal|soles }}</span>
-        <div class="renglon__cambiar">
-          <form method="post" action="{% url 'ventas:quitar' d.pk %}">{% csrf_token %}<input type="hidden" name="q" value="{{ q }}">{% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}<button class="boton boton--chico" aria-label="Una unidad menos"><span class="icono" aria-hidden="true">remove</span></button></form>
-          <form method="post" action="{% url 'ventas:agregar' d.producto.pk %}">{% csrf_token %}<input type="hidden" name="q" value="{{ q }}">{% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}<button class="boton boton--chico" aria-label="Una unidad más"><span class="icono" aria-hidden="true">add</span></button></form>
-          <form method="post" action="{% url 'ventas:quitar' d.pk %}">{% csrf_token %}<input type="hidden" name="q" value="{{ q }}">{% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}<input type="hidden" name="todo" value="1"><button class="boton boton--chico boton--texto">Quitar</button></form>
-        </div>
-      </li>
-      {% endfor %}
-    </ol>
-    {% else %}
-    <div class="talonario__vacio">
-      <p><span class="icono icono--grande" aria-hidden="true">shopping_cart</span></p>
-      <p class="suave">Busca un producto y agrégalo para empezar la venta.</p>
-    </div>
-    {% endif %}
+        <form method="post" action="{% url 'ventas:cobrar' %}" id="cobrar">
+          {% csrf_token %}
+          <button class="boton boton--principal cobrar" {% if not detalles %}disabled{% endif %}>Cobrar <span class="atajo">F9</span></button>
+        </form>
+      </footer>
+    </aside>
 
-    <footer class="talonario__pie">
-      <div class="total">
-        <span>Total{% if unidades %} · {{ unidades }} unidad{{ unidades|pluralize:"es" }}{% endif %}</span>
-        <strong class="cifra">{{ total|soles }}</strong>
-      </div>
-      <form method="post" action="{% url 'ventas:cobrar' %}" id="cobrar">
-        {% csrf_token %}
-        <button class="boton boton--principal cobrar" {% if not detalles %}disabled{% endif %}><span class="icono" aria-hidden="true">payments</span> Cobrar <span class="atajo">F9</span></button>
-      </form>
-    </footer>
-  </aside>
-
-  <section class="recientes tarjeta" aria-labelledby="recientes-titulo">
-    <header class="recientes__cabeza">
-      <h2 id="recientes-titulo">Tus ventas de hoy</h2>
-      {% if de_hoy_cuantas %}<span class="suave">{{ de_hoy_cuantas }} · <span class="cifra">{{ de_hoy_cobrado|soles }}</span></span>{% endif %}
-    </header>
-    {% if de_hoy %}
-    <ol class="recientes__lista">
-      {% for v in de_hoy %}
-      <li class="{% if v.estado == 'anulada' %}recientes__anulada{% endif %}">
-        <a class="recientes__venta" href="{% url 'ventas:del_dia' %}?v={{ v.pk }}">
-          <span class="cifra">N.º {{ v.pk|stringformat:"04d" }}</span>
-          <span class="suave cifra">{{ v.fecha|date:"H:i" }} · {{ v.unidades }} u.</span>
-          <span class="cifra recientes__total{% if v.estado == 'anulada' %} tachado{% endif %}">{{ v.total|soles }}</span>
-        </a>
-        <a class="recientes__boleta" href="{% url 'ventas:boleta' v.pk %}" target="_blank" rel="noopener" title="Boleta N.º {{ v.pk|stringformat:'04d' }}" aria-label="Boleta de la venta {{ v.pk|stringformat:'04d' }}"><span class="icono" aria-hidden="true">print</span></a>
-      </li>
-      {% endfor %}
-    </ol>
-    <p class="recientes__pie"><a href="{% url 'ventas:del_dia' %}">Ver todo el historial</a></p>
-    {% else %}
-    <p class="recientes__vacio suave">Las ventas que cobres aparecen aquí, con su boleta.</p>
-    {% endif %}
-  </section>
+    <section class="recientes" aria-labelledby="recientes-titulo">
+      <header class="recientes__cabeza">
+        <h2 id="recientes-titulo">Tus ventas de hoy</h2>
+        {% if de_hoy_cuantas %}<span class="suave cifra">{{ de_hoy_cuantas }} · {{ de_hoy_cobrado|soles }}</span>{% endif %}
+      </header>
+      {% if de_hoy %}
+      <ol class="recientes__lista">
+        {% for v in de_hoy %}
+        <li>
+          <a class="recientes__venta" href="{% url 'ventas:del_dia' %}?v={{ v.pk }}">
+            <span class="cifra">N.º {{ v.pk|stringformat:"04d" }}</span>
+            <span class="suave cifra">{{ v.fecha|date:"H:i" }}{% if v.estado == 'anulada' %} · anulada{% endif %}</span>
+            <span class="cifra{% if v.estado == 'anulada' %} tachado{% endif %}">{{ v.total|soles }}</span>
+          </a>
+          <a class="boton boton--icono boton--chico" href="{% url 'ventas:boleta' v.pk %}" target="_blank" rel="noopener" title="Boleta N.º {{ v.pk|stringformat:'04d' }}" aria-label="Boleta de la venta {{ v.pk|stringformat:'04d' }}"><span class="icono" aria-hidden="true">receipt</span></a>
+        </li>
+        {% endfor %}
+      </ol>
+      <a class="recientes__pie" href="{% url 'ventas:del_dia' %}">Ver todo el historial</a>
+      {% else %}
+      <p class="recientes__vacio suave">Lo que cobres hoy queda aquí, con su boleta.</p>
+      {% endif %}
+    </section>
   </div>
 
 </div>

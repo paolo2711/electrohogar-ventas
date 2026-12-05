@@ -1,12 +1,13 @@
 {% extends 'base.html' %}
 
 {% block titulo %}Sin permiso · ElectroHogar Ventas{% endblock %}
+{% block encabezado %}Sin permiso{% endblock %}
 
 {% block contenido %}
-<section class="tarjeta" style="max-width: 560px; margin: 10vh auto 0; padding: var(--e6); text-align: center;">
-  <p style="margin: 0;"><span class="icono icono--grande" aria-hidden="true">lock</span></p>
-  <h1>Esta pantalla no es para tu usuario</h1>
+<section class="tarjeta aviso-pagina">
+  <span class="icono icono--grande" aria-hidden="true">lock</span>
+  <h2>Esta pantalla no es para tu usuario</h2>
   <p class="suave">La usa otro puesto de la tienda. Si crees que deberías poder entrar, pídele al gerente que revise tu rol.</p>
-  <p><a class="boton boton--principal" href="{% url 'inicio' %}">Ir a mi pantalla</a></p>
+  <a class="boton boton--principal" href="{% url 'inicio' %}">Ir a mi pantalla</a>
 </section>
 {% endblock %}

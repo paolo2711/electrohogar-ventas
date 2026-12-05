@@ -1,41 +1,15 @@
-/* Inicio de sesión: panel de marca a la izquierda, el formulario a la derecha */
+/* Inicio de sesión: una hoja sola al centro, sin adornos */
+.sin-sesion { min-height: 100vh; display: grid; place-items: center; padding: var(--e5); }
 .entrar {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  width: min(880px, 100%);
-  margin: 8vh auto 0;
-  overflow: hidden;
-  box-shadow: var(--sombra-fuerte);
+  display: grid; gap: var(--e4); width: min(400px, 100%);
+  padding: var(--e6); background: var(--hoja); border: 1px solid var(--renglon); border-radius: var(--esquina);
 }
-
-.entrar__marca {
-  display: flex; flex-direction: column; justify-content: center; gap: var(--e3);
-  padding: var(--e7) var(--e6);
-  background: var(--sello);
-  color: #fff;
-  position: relative;
+.entrar__marca { display: flex; align-items: center; gap: var(--e3); margin: 0 0 var(--e3); font-weight: 500; }
+.entrar__marca span {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--esquina-chica);
+  background: var(--sello); color: #fff; font-weight: 700; font-size: 15px;
 }
-.entrar__marca::after {
-  content: ''; position: absolute; right: -60px; bottom: -60px;
-  width: 220px; height: 220px; border-radius: 50%;
-  background: rgba(255, 255, 255, .10);
-}
-.logo--grande { width: 56px; height: 56px; border-radius: 16px; }
-.logo--grande .icono { font-size: 32px; }
-.entrar__nombre { margin: var(--e2) 0 0; font-family: var(--titulo); font-size: 28px; font-weight: 500; line-height: 1.2; }
-.entrar__lema { margin: 0; opacity: .9; }
-.entrar__puntos { margin: var(--e4) 0 0; padding: 0; list-style: none; display: grid; gap: var(--e2); font-size: 15px; position: relative; z-index: 1; }
-.entrar__puntos li::before { content: 'check_circle'; display: inline-block; width: 20px; margin-right: var(--e2); overflow: hidden; vertical-align: middle; font-family: 'Material Symbols Outlined'; font-size: 20px; color: var(--sello-claro); }
-
-.entrar__hoja { display: grid; gap: var(--e4); align-content: center; padding: var(--e7) var(--e6); }
-.entrar__hoja h1 { font-size: 24px; }
-.entrar__hola { margin: calc(var(--e2) * -1) 0 0; }
-.entrar__hoja .mensaje { margin: 0; }
-.entrar__hoja .boton { margin-top: var(--e2); width: 100%; }
-
-@media (max-width: 760px) {
-  .entrar { grid-template-columns: 1fr; margin-top: var(--e4); }
-  .entrar__marca { padding: var(--e5); }
-  .entrar__puntos { display: none; }
-  .entrar__hoja { padding: var(--e5); }
-}
+.entrar h1 { font-size: 28px; }
+.entrar__hola { margin: calc(var(--e3) * -1) 0 var(--e2); font-size: 14px; }
+.entrar__error { display: flex; gap: var(--e2); margin: 0; padding: var(--e3); border-radius: var(--esquina-chica); background: var(--falla-claro); color: var(--falla); font-size: 14px; }
+.entrar .boton { width: 100%; margin-top: var(--e2); }
