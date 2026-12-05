@@ -23,6 +23,7 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 
 ### Agregado
 
+- Plantillas para reportar errores, proponer tareas y abrir pull requests (#73).
 - El CI revisa el estilo del código con `ruff` antes de correr las pruebas (#82).
 - Historial de ventas: cada uno ve las suyas por día, con el detalle y la boleta; el gerente ve las de todos y busca por número, cajero o producto (#70).
 - La pantalla de venta muestra "Tus ventas de hoy" con la boleta de cada una, así la venta no se pierde al cobrar (#67).
