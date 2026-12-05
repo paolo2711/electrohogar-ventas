@@ -46,6 +46,17 @@ Se entra por `http://127.0.0.1:8000/` y cada usuario cae en la pantalla de su ro
 
 Sin variables de entorno usa una base SQLite local. Para PostgreSQL se definen `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST` y `POSTGRES_PORT`. En producción también `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0` y `DJANGO_ALLOWED_HOSTS`.
 
+### Con Docker
+
+Levanta la app y una base PostgreSQL, como en producción:
+
+```
+docker compose up --build
+docker compose exec web python manage.py cargar_demo
+```
+
+Queda en `http://localhost:8000` con los mismos usuarios. `docker compose down` la apaga; con `--volumes` también borra la base. El CI hace lo mismo en cada pull request y entra con la cajera para comprobar que funciona.
+
 ## Entrega continua
 
 Cada versión se publica sola al crear su tag (`git tag v0.2.0 && git push origin v0.2.0`). El workflow `entrega.yml` corre las pruebas, construye la imagen Docker, la sube a GitHub Packages y crea la release con las notas del CHANGELOG.
