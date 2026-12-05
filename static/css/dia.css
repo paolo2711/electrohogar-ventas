@@ -6,6 +6,16 @@
 .dia__pasar .boton--chico { min-height: 40px; font-weight: 400; }
 .dia__pasar > a:not(.boton) { font-size: 14px; color: var(--sello-oscuro); margin-left: var(--e2); }
 .campo--fecha { width: auto; min-height: 40px; }
+.dia__rotulo { margin: 0 0 var(--e1); font-size: 13px; font-weight: 500; }
+
+/* Búsqueda del historial: número, cajero y producto en una fila */
+.dia__buscar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--e3); margin: 0 0 var(--e5); }
+.dia__buscar label { display: block; margin-bottom: var(--e1); font-size: 13px; color: var(--tinta-suave); }
+.dia__buscar .campo { min-height: 40px; }
+.dia__buscar #n { width: 110px; }
+.dia__buscar-producto { flex: 1; min-width: 200px; }
+.dia__buscar .boton { min-height: 40px; }
+.dia__buscar > a { font-size: 14px; color: var(--sello-oscuro); align-self: center; }
 
 /* El resumen en tarjetas, con lo cobrado en grande */
 .resumen { display: flex; flex-wrap: wrap; gap: var(--e4); margin: 0 0 var(--e5); }
@@ -39,3 +49,6 @@
 @media (max-width: 700px) {
   .porcaja { width: 100%; min-width: 0; }
 }
+
+/* Debajo de la lista: el cuadre por caja y lo vendido por producto, lado a lado si hay espacio */
+.dia__resumenes { display: flex; flex-wrap: wrap; align-items: start; gap: 0 var(--e5); margin-top: var(--e5); }

@@ -1,5 +1,5 @@
 {% load static %}<!doctype html>
-<html lang="es">
+<html lang="es-PE">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,8 +21,8 @@
     {% with vista=request.resolver_match.view_name %}
     <nav aria-label="Pantallas">
       {% if perms.ventas.change_venta %}<a href="{% url 'ventas:panel' %}" {% if vista == 'ventas:panel' %}aria-current="page"{% endif %}><span class="icono" aria-hidden="true">monitoring</span>Panel</a>{% endif %}
-      {% if perms.ventas.change_venta %}<a href="{% url 'ventas:del_dia' %}" {% if vista == 'ventas:del_dia' %}aria-current="page"{% endif %}><span class="icono" aria-hidden="true">receipt_long</span>Ventas del día</a>{% endif %}
-      {% if perms.ventas.add_venta %}<a href="{% url 'ventas:venta' %}" {% if vista == 'ventas:venta' %}aria-current="page"{% endif %}><span class="icono" aria-hidden="true">point_of_sale</span>Venta</a>{% endif %}
+      {% if perms.ventas.add_venta %}<a href="{% url 'ventas:venta' %}" {% if vista == 'ventas:venta' %}aria-current="page"{% endif %}><span class="icono" aria-hidden="true">point_of_sale</span>Vender</a>{% endif %}
+      {% if perms.ventas.view_venta %}<a href="{% url 'ventas:del_dia' %}" {% if vista == 'ventas:del_dia' %}aria-current="page"{% endif %}><span class="icono" aria-hidden="true">receipt_long</span>Historial</a>{% endif %}
       {% if perms.inventario.view_movimientostock %}<a href="{% url 'inventario:productos' %}" {% if vista == 'inventario:productos' %}aria-current="page"{% endif %}><span class="icono" aria-hidden="true">inventory_2</span>Productos y stock</a>{% endif %}
       {% if user.is_staff %}<a href="{% url 'admin:index' %}"><span class="icono" aria-hidden="true">settings</span>Administración</a>{% endif %}
     </nav>

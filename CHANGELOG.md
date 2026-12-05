@@ -13,6 +13,7 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 
 ### Corregido
 
+- La fecha del historial salía como mes/día en navegadores en inglés: la página declara `es-PE` y las capturas se sacan en español (#72).
 - El gerente caía en un bucle de redirecciones al abrir la pantalla de venta (#68).
 - Faltaban las variables `--tinta` y `--tinta-suave` desde el cambio de paleta; una prueba revisa ahora que toda variable usada esté definida (#64).
 
@@ -20,6 +21,8 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 
 ### Agregado
 
+- Historial de ventas: cada uno ve las suyas por día, con el detalle y la boleta; el gerente ve las de todos y busca por número, cajero o producto (#70).
+- La pantalla de venta muestra "Tus ventas de hoy" con la boleta de cada una, así la venta no se pierde al cobrar (#67).
 - Panel del gerente (`/panel/`): lo cobrado hoy contra ayer, número de ventas, ticket promedio, ganancia estimada, gráfico de los últimos 7 días, lo más vendido de la semana, productos por pedir y últimas ventas.
 - Boleta imprimible por venta (`/ventas/<n>/boleta/`) con la operación gravada y el IGV separados. El cajero la ve al cobrar y el gerente desde las ventas del día. No reemplaza a la boleta electrónica de SUNAT.
 - Filtro por categoría en la pantalla de venta y en productos y stock, que se conserva al agregar productos o registrar movimientos.

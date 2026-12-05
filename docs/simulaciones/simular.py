@@ -142,7 +142,7 @@ def capturar(destino):
         titulo = re.sub(r'[:/?]', '', p['titulo']).replace('  ', ' ')
         png = destino / f"3.5.3 - {p['codigo']} {titulo}.png"
         subprocess.run([str(EDGE), '--headless=new', '--disable-gpu', '--hide-scrollbars', '--window-size=1440,900',
-                        '--blink-settings=preferredColorScheme=1',  # tema claro también en el admin
+                        '--lang=es-PE', '--blink-settings=preferredColorScheme=1',  # idioma de la tienda y tema claro también en el admin
                         '--virtual-time-budget=5000', f'--screenshot={png}', (SALIDA / f"{p['codigo']}.html").as_uri()],
                        capture_output=True, timeout=120)
     print('Capturas en', destino)

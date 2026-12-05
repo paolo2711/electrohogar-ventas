@@ -4,6 +4,7 @@ from decimal import Decimal
 from urllib.parse import urlencode
 
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, DecimalField, ExpressionWrapper, F, Q, Sum
@@ -56,6 +57,9 @@ def venta(request):
     # La última venta cobrada, para ofrecer su boleta una sola vez.
     ultima = Venta.objects.filter(pk=request.session.pop(ULTIMA, None), cajero=request.user,
                                   estado=Venta.CONFIRMADA).first()
+    # Lo que ya cobró hoy, para que una venta no "desaparezca" al terminarla (#67).
+    de_hoy = Venta.objects.filter(cajero=request.user, fecha__date=timezone.localdate(),
+                                  estado__in=[Venta.CONFIRMADA, Venta.ANULADA])
     return render(request, 'ventas/venta.html', {
         'q': q,
         'cat': cat,
@@ -66,6 +70,9 @@ def venta(request):
         'total': sum((d.subtotal for d in detalles), 0),
         'unidades': sum(d.cantidad for d in detalles),
         'ultima': ultima,
+        'de_hoy': de_hoy.annotate(unidades=Sum('detalles__cantidad')).order_by('-fecha')[:6],
+        'de_hoy_cuantas': de_hoy.filter(estado=Venta.CONFIRMADA).count(),
+        'de_hoy_cobrado': de_hoy.filter(estado=Venta.CONFIRMADA).aggregate(t=Sum('total'))['t'] or 0,
     })
 
 
@@ -135,14 +142,44 @@ def dia_pedido(request):
         return timezone.localdate()
 
 
-@permission_required('ventas.change_venta', raise_exception=True)
+@permission_required('ventas.view_venta', raise_exception=True)
 def del_dia(request):
+    """Ventas (CU13): cada uno ve las suyas; el gerente ve las de todos y busca por número, cajero o producto."""
+    todas = request.user.has_perm('ventas.change_venta')
+    visibles = Venta.objects.filter(estado__in=[Venta.CONFIRMADA, Venta.ANULADA])
+    if not todas:
+        visibles = visibles.filter(cajero=request.user)
+
+    # Buscar por número lleva directo al día de esa venta, con la venta abierta.
+    numero = request.GET.get('n', '').strip().lstrip('0')
+    if numero.isdigit():
+        venta = visibles.filter(pk=numero).first()
+        if venta:
+            return redirect(reverse('ventas:del_dia') + '?' + urlencode(
+                {'dia': timezone.localtime(venta.fecha).date().isoformat(), 'v': venta.pk}))
+        messages.warning(request, f'No hay una venta N.º {int(numero):04d}' + ('.' if todas else ' tuya.'))
+
     dia = dia_pedido(request)
-    del_dia = Venta.objects.filter(fecha__date=dia, estado__in=[Venta.CONFIRMADA, Venta.ANULADA])
-    ventas = del_dia.select_related('cajero').annotate(unidades=Sum('detalles__cantidad'))
+    del_dia = visibles.filter(fecha__date=dia)
+    cajero = request.GET.get('cajero', '')
+    producto = request.GET.get('producto', '').strip()
+    filtrada = del_dia
+    if todas and cajero.isdigit():
+        filtrada = filtrada.filter(cajero_id=cajero)
+    if producto:
+        con_producto = DetalleVenta.objects.filter(
+            Q(producto__nombre__icontains=producto) | Q(producto__marca__icontains=producto) |
+            Q(producto__modelo__icontains=producto) | Q(producto__codigo__icontains=producto)).values('venta_id')
+        filtrada = filtrada.filter(pk__in=con_producto)
+    ventas = filtrada.select_related('cajero').annotate(unidades=Sum('detalles__cantidad'))
     cobradas = del_dia.filter(estado=Venta.CONFIRMADA)
     elegida = del_dia.select_related('cajero', 'anulada_por').filter(pk=request.GET.get('v')).first() if request.GET.get('v', '').isdigit() else None
     return render(request, 'ventas/del_dia.html', {
+        'todas': todas,
+        'cajeros': get_user_model().objects.filter(ventas__fecha__date=dia).distinct().order_by('first_name') if todas else [],
+        'cajero': int(cajero) if cajero.isdigit() else None,
+        'producto': producto,
+        'filtrando': bool(producto or (todas and cajero.isdigit())),
         'dia': dia,
         'hoy': timezone.localdate(),
         'anterior': dia - timedelta(days=1),
