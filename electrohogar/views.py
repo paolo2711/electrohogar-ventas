@@ -7,7 +7,7 @@ from inventario.roles import CAJERO, GERENTE, INVENTARIO, rol_de
 # Pantalla de entrada de cada rol.
 PANTALLA_DE = {
     CAJERO: 'ventas:venta',
-    GERENTE: 'ventas:del_dia',
+    GERENTE: 'ventas:panel',
     INVENTARIO: 'inventario:productos',
 }
 

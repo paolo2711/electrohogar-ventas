@@ -128,9 +128,21 @@ class PantallaDeVenta(TestCase):
         r = self.client.get(reverse('inicio'), follow=True)
         self.assertEqual(r.redirect_chain[-1][0], reverse('ventas:venta'))
 
-    def test_el_encargado_de_inventario_no_puede_vender(self):
-        self.client.login(username='jflores', password='electrohogar2026')
-        self.assertNotEqual(self.client.get(reverse('ventas:venta')).status_code, 200)
+    def test_el_encargado_y_el_gerente_tambien_venden(self):
+        for usuario in ('jflores', 'rdelgado'):
+            self.client.login(username=usuario, password='electrohogar2026')
+            # Antes el gerente caía en un bucle entre la venta y el inicio de sesión (#68).
+            self.assertEqual(self.client.get(reverse('ventas:venta')).status_code, 200, usuario)
+            self.agregar(self.refri)
+            self.assertEqual(self.client.post(reverse('ventas:cobrar')).status_code, 302)
+
+    def test_sin_permiso_de_venta_ve_la_pagina_de_la_tienda(self):
+        get_user_model().objects.create_user('sinrol', password='x')
+        self.client.login(username='sinrol', password='x')
+        r = self.client.get(reverse('ventas:venta'))
+        # La página propia con el camino de vuelta, no un 403 en blanco (#50) ni un bucle (#68).
+        self.assertContains(r, 'no es para tu usuario', status_code=403)
+        self.assertContains(r, 'Ir a mi pantalla', status_code=403)
 
     def test_no_deja_agregar_mas_de_lo_que_hay(self):
         self.agregar(self.refri)
