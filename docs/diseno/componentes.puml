@@ -16,19 +16,20 @@ actor "Gerente" as gerente
 
 node "Navegador" {
   [Pantallas HTML\n(plantillas Django)] as pantallas
-  [Estilos y atajos\n(base.css, venta.js)] as estaticos
+  [Estilos y scripts\n(base.css, buscar.js, venta.js)] as estaticos
 }
 
 node "Servidor de aplicación (Django 5.2)" {
   [electrohogar\nURLs, inicio de sesión,\nreparto por rol] as nucleo
   package "ventas" {
-    [Vistas: venta,\nventas del día] as vventas
+    [Vistas: venta, historial,\npanel y boleta] as vventas
+    [Reportes: cifras del\nhistorial y del panel] as reportes
     [Servicios: confirmar_venta,\nanular_venta] as sventas
   }
   package "inventario" {
     [Vistas: productos\ny kárdex] as vinv
     [Servicios: registrar_movimiento,\najustar_a_conteo] as sinv
-    [Roles y permisos] as roles
+    [Roles en escalera\ny permisos] as roles
   }
   [Panel de administración\n(django.contrib.admin)] as admin
   [Autenticación\n(django.contrib.auth)] as auth
@@ -53,6 +54,8 @@ nucleo --> vinv
 nucleo --> admin
 nucleo --> auth
 vventas --> sventas
+vventas --> reportes
+reportes --> orm
 vinv --> sinv
 sventas --> sinv : descuenta y devuelve stock
 roles --> auth
