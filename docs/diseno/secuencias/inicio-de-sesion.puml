@@ -33,7 +33,7 @@ else correctas
   else Encargado de inventario
     inicio --> nav : redirige a /productos/
   else Gerente
-    inicio --> nav : redirige a /ventas/
+    inicio --> nav : redirige a /panel/
   else sin rol
     inicio --> nav : "Tu usuario no tiene un rol asignado"
   end

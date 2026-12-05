@@ -4,6 +4,10 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Los diagramas de componentes, de inicio de sesión y de anulación muestran el panel, el historial y la escalera de roles.
+
 ## [1.0.0] - 2026-12-04
 
 La versión del proyecto final: roles en escalera, historial, panel del gerente, interfaz en Material Design 3, contenedores y despliegue en la nube.

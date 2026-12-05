@@ -5,7 +5,7 @@ skinparam sequenceParticipantBorderColor #333333
 skinparam sequenceParticipantBackgroundColor #FFFFFF
 skinparam sequenceLifeLineBorderColor #888888
 skinparam sequenceGroupBorderColor #888888
-title Consulta de ventas del día y anulación (CU13 y CU12)
+title Historial de ventas y anulación (CU13 y CU12)
 
 actor Gerente
 participant "Navegador" as nav
@@ -14,11 +14,14 @@ participant "ventas.servicios" as serv
 participant "inventario.servicios" as inv
 database "Base de datos" as bd
 
-Gerente -> nav : abre las ventas del día
-nav -> vista : GET /ventas/?dia=...
-vista -> bd : ventas confirmadas y anuladas del día,\ntotales y cuadre por caja
+Gerente -> nav : abre el historial y busca
+nav -> vista : GET /ventas/?dia=...&producto=...
+vista -> bd : ventas del día de todas las cajas,\ntotales, cuadre por caja y unidades por producto
 vista --> nav : resumen y lista
-Gerente -> nav : elige la venta, escribe el motivo
+Gerente -> nav : elige la venta
+nav -> vista : GET /ventas/?v=<id>
+vista --> nav : detalle con su boleta
+Gerente -> nav : escribe el motivo y anula
 nav -> vista : POST /ventas/<id>/anular/
 note right of vista : solo con el permiso\nventas.change_venta (gerente)
 vista -> serv : anular_venta(venta, gerente, motivo)
