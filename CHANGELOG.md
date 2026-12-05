@@ -24,6 +24,7 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 
 ### Agregado
 
+- Despliegue en Render con la base en Neon: `render.yaml`, `DATABASE_URL` con SSL y HTTPS detrás del proxy de Render (#76).
 - Plantillas para reportar errores, proponer tareas y abrir pull requests (#73).
 - El CI revisa el estilo del código con `ruff` antes de correr las pruebas (#82).
 - Historial de ventas: cada uno ve las suyas por día, con el detalle y la boleta; el gerente ve las de todos y busca por número, cajero o producto (#70).
