@@ -12,7 +12,7 @@ Sistema web de gestión de ventas para ElectroHogar Delgado, una tienda de elect
 | Ventas y reportes | El stock se descuenta en el momento en que se confirma el cobro, y los reportes salen por periodo, producto y cajero. Cada venta tiene su boleta imprimible |
 | Panel | El gerente ve de un vistazo lo cobrado hoy, la semana, lo más vendido y lo que falta pedir |
 
-Lo usan tres roles: gerente, cajero y encargado de inventario. Los clientes no entran al sistema.
+Lo usan tres roles en escalera: el cajero vende, ve sus ventas y consulta el stock; el encargado de inventario hace lo mismo y además registra productos e ingresos; el gerente puede todo lo anterior, ve las ventas de todos y anula. Los clientes no entran al sistema.
 
 ## Tecnología
 
@@ -40,7 +40,7 @@ Se entra por `http://127.0.0.1:8000/` y cada usuario cae en la pantalla de su ro
 
 | Usuario | Rol | Entra a |
 |---|---|---|
-| `rdelgado` | Gerente | Ventas del día, con anulación |
+| `rdelgado` | Gerente | Panel de la tienda |
 | `mquispe` | Cajero | Venta |
 | `jflores` | Encargado de inventario | Productos y stock |
 

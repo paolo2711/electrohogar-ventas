@@ -6,12 +6,14 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 
 ### Cambiado
 
+- Los roles van en escalera: el encargado de inventario también vende y el gerente también vende y registra stock. La cajera puede consultar el stock y el kárdex. El gerente entra a su panel (#69).
 - Rediseño de toda la interfaz según Material Design 3: barra de aplicación superior, tarjetas con elevación, tablas de datos, chips de filtro, botones y campos Material, insignias de stock y un login con panel de marca. Tipografía Roboto. Sigue siendo CSS propio y las mismas pantallas por rol.
 - Los iconos son Material Symbols de Google.
 - Cada producto muestra su foto o, si no tiene, el icono de su categoría, en la venta y en el inventario.
 
 ### Corregido
 
+- El gerente caía en un bucle de redirecciones al abrir la pantalla de venta (#68).
 - Faltaban las variables `--tinta` y `--tinta-suave` desde el cambio de paleta; una prueba revisa ahora que toda variable usada esté definida (#64).
 
 - Aviso de WhiteNoise por la carpeta `staticfiles` al trabajar en desarrollo; ahora se activa solo con DEBUG apagado (#55).
@@ -29,6 +31,7 @@ Corrección encontrada después de publicar la 0.2.0, al correr las simulaciones
 
 ### Corregido
 
+- El gerente caía en un bucle de redirecciones al abrir la pantalla de venta (#68).
 - Al entrar a una pantalla de otro rol se veía una página en blanco que decía "403 Forbidden"; ahora se explica y se ofrece volver a la pantalla propia (#50).
 
 ## [0.2.0] - 2026-11-18
@@ -51,6 +54,7 @@ Las pantallas propias de los tres roles, el modelo de datos y la integración y 
 
 ### Corregido
 
+- El gerente caía en un bucle de redirecciones al abrir la pantalla de venta (#68).
 - La pantalla de entrada usaba recursos típicos de plantilla (#30).
 - La venta guardaba la hora en que se agregó el primer producto en vez de la del cobro, y podía caer en el día anterior en el cuadre (#37).
 - El código del producto se partía en dos líneas en la lista completa de Productos y stock (#47).
