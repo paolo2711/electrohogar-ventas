@@ -57,6 +57,12 @@ docker compose exec web python manage.py cargar_demo
 
 Queda en `http://localhost:8000` con los mismos usuarios. `docker compose down` la apaga; con `--volumes` también borra la base. El CI hace lo mismo en cada pull request y entra con la cajera para comprobar que funciona.
 
+### En la nube
+
+La app corre en Render (plan gratis) con la base en Neon. `render.yaml` describe el servicio: se construye desde el `Dockerfile` cada vez que algo llega a `main`. En Render solo se pega a mano `DATABASE_URL`, la cadena de conexión de Neon; la clave secreta la genera Render. Con `CARGAR_DEMO=1` el servicio deja los usuarios de prueba al arrancar.
+
+En el plan gratis el servicio se duerme a los 15 minutos sin visitas y la primera entrada después tarda cerca de un minuto.
+
 ## Entrega continua
 
 Cada versión se publica sola al crear su tag (`git tag v0.2.0 && git push origin v0.2.0`). El workflow `entrega.yml` corre las pruebas, construye la imagen Docker, la sube a GitHub Packages y crea la release con las notas del CHANGELOG.
