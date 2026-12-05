@@ -4,6 +4,10 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 
 ## [Sin publicar]
 
+## [1.0.0] - 2026-12-04
+
+La versión del proyecto final: roles en escalera, historial, panel del gerente, interfaz en Material Design 3, contenedores y despliegue en la nube.
+
 ### Cambiado
 
 - Los roles van en escalera: el encargado de inventario también vende y el gerente también vende y registra stock. La cajera puede consultar el stock y el kárdex. El gerente entra a su panel (#69).
@@ -18,13 +22,12 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 - Sin sesión, Vender, Historial, Stock y Panel salían en blanco; ahora mandan a Entrar (#82).
 - En el filtro de cajas del historial aparecía quien solo tenía una venta a medias (#82).
 - La fecha del historial salía como mes/día en navegadores en inglés: la página declara `es-PE` y las capturas se sacan en español (#72).
-- El gerente caía en un bucle de redirecciones al abrir la pantalla de venta (#68).
 - Faltaban las variables `--tinta` y `--tinta-suave` desde el cambio de paleta; una prueba revisa ahora que toda variable usada esté definida (#64).
 - Aviso de WhiteNoise por la carpeta `staticfiles` al trabajar en desarrollo; ahora se activa solo con DEBUG apagado (#55).
 
 ### Agregado
 
-- Las simulaciones de `docs/simulaciones/` cubren el flujo final: venta con boleta, agotado y stock insuficiente, el encargado que vende, el panel y la anulación del gerente, y los accesos que se niegan (#78).
+- Simulaciones reproducibles (`docs/simulaciones/simular.py`) sobre una base aparte, con captura de cada pantalla, que cubren el flujo final: venta con boleta, agotado y stock insuficiente, el encargado que vende, el panel y la anulación del gerente, y los accesos que se niegan (#78).
 - `docker-compose.yml` con la app y PostgreSQL; el CI lo levanta en cada pull request y entra con la cajera (#75).
 - Despliegue en Render con la base en Neon: `render.yaml`, `DATABASE_URL` con SSL y HTTPS detrás del proxy de Render (#76).
 - Plantillas para reportar errores, proponer tareas y abrir pull requests (#73).
@@ -34,7 +37,6 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 - Panel del gerente (`/panel/`): lo cobrado hoy contra ayer, número de ventas, ticket promedio, ganancia estimada, gráfico de los últimos 7 días, lo más vendido de la semana, productos por pedir y últimas ventas.
 - Boleta imprimible por venta (`/ventas/<n>/boleta/`) con la operación gravada y el IGV separados. El cajero la ve al cobrar y el gerente desde las ventas del día. No reemplaza a la boleta electrónica de SUNAT.
 - Filtro por categoría en la pantalla de venta y en productos y stock, que se conserva al agregar productos o registrar movimientos.
-- Simulaciones reproducibles (`docs/simulaciones/simular.py`): ocho escenarios sobre una base aparte, con captura de cada pantalla. La base SQLite se puede elegir con `DJANGO_SQLITE`.
 
 ## [0.2.1] - 2026-11-18
 
