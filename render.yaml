@@ -1,0 +1,19 @@
+# Blueprint de Render: la app desde el Dockerfile, en el plan gratis.
+# La base es de Neon: su cadena de conexión se pega a mano en DATABASE_URL, nunca va al repositorio.
+services:
+  - type: web
+    name: electrohogar-ventas
+    runtime: docker
+    plan: free
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /entrar/
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: CARGAR_DEMO
+        value: "1"
+      - key: DATABASE_URL
+        sync: false

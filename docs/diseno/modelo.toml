@@ -11,14 +11,17 @@ nombre = "ElectroHogar Ventas"
 # uso. Con este orden las flechas casi no se cruzan; si se agrega un actor o un
 # módulo, hay que ubicarlo aquí también.
 [diagrama.casos_de_uso]
-actores = ["USU", "INV", "GER", "CAJ"]
-paquetes = ["INVM", "VEN", "ACC"]
+actores = ["USU", "CAJ", "INV", "GER"]
+paquetes = ["ACC", "INVM", "VEN"]
 
 # ---------------------------------------------------------------------------
 # Actores
 # ---------------------------------------------------------------------------
 # El cliente no usa el sistema: lo opera solo el personal de la tienda.
 # "Usuario" agrupa lo que los tres roles tienen en común, que es entrar al sistema.
+# Los roles van en escalera: cada actor hereda lo que puede hacer el anterior
+# (Cajero, luego Encargado de inventario, luego Gerente), como en una tienda chica
+# donde el encargado también cobra y el gerente también atiende.
 
 [[actor]]
 id = "USU"
@@ -29,20 +32,20 @@ descripcion = "Cualquier persona del personal con cuenta en el sistema."
 [[actor]]
 id = "GER"
 nombre = "Gerente"
-generaliza = "USU"
-descripcion = "Administra usuarios y roles, consulta todos los reportes y es el único que puede anular una venta."
+generaliza = "INV"
+descripcion = "Hace todo lo del encargado de inventario. Además administra usuarios y roles, consulta las ventas de todos y sus reportes, y es el único que puede anular una venta."
 
 [[actor]]
 id = "CAJ"
 nombre = "Cajero"
 generaliza = "USU"
-descripcion = "Registra la venta, cobra y consulta stock. No modifica productos, precios ni costos."
+descripcion = "Registra la venta, cobra, consulta sus propias ventas y consulta el stock. No modifica productos, precios ni costos."
 
 [[actor]]
 id = "INV"
 nombre = "Encargado de inventario"
-generaliza = "USU"
-descripcion = "Registra y edita productos con sus imágenes, registra los ingresos de mercadería y ajusta el stock. No vende."
+generaliza = "CAJ"
+descripcion = "Hace todo lo del cajero. Además registra y edita productos con sus imágenes, registra los ingresos de mercadería y ajusta el stock."
 
 # ---------------------------------------------------------------------------
 # Módulos
@@ -120,8 +123,8 @@ descripcion = "Todo cambio de stock queda como un movimiento con su tipo, cantid
 id = "CU08"
 nombre = "Consultar stock"
 modulo = "INVM"
-actores = ["GER", "CAJ", "INV"]
-descripcion = "Busca un producto y ve cuántas unidades quedan."
+actores = ["CAJ"]
+descripcion = "Busca un producto y ve cuántas unidades quedan y su kárdex."
 
 [[caso]]
 id = "CU09"
@@ -157,8 +160,8 @@ descripcion = "Anula una venta confirmada y devuelve el stock. Queda registrado 
 id = "CU13"
 nombre = "Consultar ventas"
 modulo = "VEN"
-actores = ["GER", "CAJ"]
-descripcion = "Busca ventas por fecha, número o producto. El cajero ve solo las suyas."
+actores = ["CAJ"]
+descripcion = "Ve sus ventas por día, con el detalle y la boleta. El gerente ve las de todos y busca por número, cajero o producto."
 
 [[caso]]
 id = "CU14"

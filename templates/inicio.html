@@ -1,10 +1,11 @@
 {% extends 'base.html' %}
 
+{% block encabezado %}Sin rol asignado{% endblock %}
+
 {% block contenido %}
-<h1>Hola, {{ user.first_name|default:user.username }}</h1>
-{% if rol %}
-<p>La pantalla de {{ rol|lower }} todavía no está lista.</p>
-{% else %}
-<p>Tu usuario no tiene un rol asignado. Pídele al gerente que te asigne uno para poder trabajar.</p>
-{% endif %}
+<section class="tarjeta aviso-pagina">
+  <span class="icono icono--grande" aria-hidden="true">badge</span>
+  <h2>Tu usuario no tiene un rol asignado</h2>
+  <p class="suave">Pídele al gerente que te asigne uno para poder trabajar.</p>
+</section>
 {% endblock %}

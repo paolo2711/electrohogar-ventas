@@ -23,5 +23,6 @@ USER tienda
 EXPOSE 8000
 
 # Aplica las migraciones pendientes y levanta el servidor. La base y la clave secreta
-# llegan por variables de entorno (ver README).
-CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn electrohogar.wsgi --bind 0.0.0.0:${PORT} --workers 2"]
+# llegan por variables de entorno (ver README). Con CARGAR_DEMO=1 deja los usuarios y
+# productos de prueba, para la nube donde no hay consola.
+CMD ["sh", "-c", "python manage.py migrate --noinput && if [ \"$CARGAR_DEMO\" = 1 ]; then python manage.py cargar_demo; fi && gunicorn electrohogar.wsgi --bind 0.0.0.0:${PORT} --workers 2"]

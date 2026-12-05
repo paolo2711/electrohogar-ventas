@@ -1,0 +1,17 @@
+name: Tarea
+description: Algo que hay que hacer o mejorar
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: Qué hay que hacer y por qué
+    validations:
+      required: true
+  - type: textarea
+    id: lista
+    attributes:
+      label: Pasos
+      description: Si se puede partir, una casilla por paso
+      placeholder: |
+        - [ ] ...
+        - [ ] ...

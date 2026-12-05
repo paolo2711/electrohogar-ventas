@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
+from .entorno import base_desde_url
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -27,6 +29,14 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'solo-para-desarrollo-no-usar-e
 DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
 
 ALLOWED_HOSTS = [h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if h]
+
+# Render pone el dominio del servicio en esta variable. Va detras de su proxy con HTTPS.
+RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    CSRF_TRUSTED_ORIGINS = [f'https://{RENDER_EXTERNAL_HOSTNAME}']
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
 
 
 # Application definition
@@ -44,8 +54,6 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    # Sirve los archivos estáticos en producción, sin un servidor aparte.
-    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -53,6 +61,11 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+# En producción WhiteNoise sirve los estáticos que junta collectstatic en la imagen.
+# en desarrollo los sirve runserver y la carpeta staticfiles no existe
+if not DEBUG:
+    MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
 
 ROOT_URLCONF = 'electrohogar.urls'
 
@@ -77,9 +90,11 @@ WSGI_APPLICATION = 'electrohogar.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-# PostgreSQL cuando están sus variables (así corre en Docker). Si no, una base
-# SQLite local para poder trabajar sin instalar nada más.
-if os.environ.get('POSTGRES_DB'):
+# En la nube la base llega como DATABASE_URL (Neon); en docker compose, por partes con POSTGRES_*.
+# Sin ninguna de las dos, una base SQLite local para trabajar sin instalar nada más.
+if os.environ.get('DATABASE_URL'):
+    DATABASES = {'default': base_desde_url(os.environ['DATABASE_URL'])}
+elif os.environ.get('POSTGRES_DB'):
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
@@ -94,7 +109,8 @@ else:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
+            # DJANGO_SQLITE permite usar otro archivo, por ejemplo para las simulaciones.
+            'NAME': os.environ.get('DJANGO_SQLITE', BASE_DIR / 'db.sqlite3'),
         }
     }
 

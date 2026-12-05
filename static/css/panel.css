@@ -1,0 +1,43 @@
+/* Panel del gerente: primero las cifras de hoy en una sola franja;
+   debajo, la semana y lo que hay que pedir; al final, lo más vendido y lo último cobrado. */
+.cifras { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; margin-bottom: var(--e5); }
+.cifra-hoy { padding: var(--e4) var(--e5); }
+.cifra-hoy + .cifra-hoy { border-left: 1px solid var(--renglon); }
+.cifra-hoy p { margin: 0; }
+.cifra-hoy__rotulo { font-size: 14px; color: var(--tinta-suave); }
+.cifra-hoy__valor { margin: var(--e1) 0 !important; font-size: 26px; line-height: 1.2; white-space: nowrap; }
+.cifra-hoy--principal .cifra-hoy__valor { font-size: 34px; font-weight: 500; }
+.cifra-hoy__nota { font-size: 13px; color: var(--tinta-suave); }
+
+.panel { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--e5); align-items: start; }
+.panel__bloque { padding: var(--e4) var(--e5) var(--e5); }
+.panel__titulo { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e3); margin-bottom: var(--e3); }
+.panel__titulo p, .panel__titulo a { margin: 0; font-size: 14px; }
+.panel__titulo a { font-weight: 500; text-decoration: none; }
+.panel__titulo a:hover { text-decoration: underline; }
+
+/* Barras de la semana: grises, solo hoy en el color de marca */
+.barras { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--e3); margin: 0; padding: 0; list-style: none; }
+.barra-dia { display: flex; flex-direction: column; align-items: center; gap: var(--e2); min-width: 0; }
+.barra-dia__monto { height: 16px; font-size: 12px; color: var(--tinta-suave); }
+.barra-dia__columna { display: flex; align-items: flex-end; width: 100%; height: 160px; border-bottom: 1px solid var(--renglon); }
+.barra-dia__relleno { display: block; width: 100%; background: #C5CAD3; border-radius: var(--esquina-campo) var(--esquina-campo) 0 0; }
+.barra-dia--hoy .barra-dia__relleno { background: var(--sello); }
+.barra-dia__nombre { font-size: 13px; color: var(--tinta-suave); text-transform: capitalize; }
+.barra-dia--hoy .barra-dia__nombre { color: var(--tinta); font-weight: 500; }
+
+/* Listas de filas que llevan a su detalle */
+.filas { margin: 0 calc(var(--e3) * -1); padding: 0; list-style: none; }
+.filas li + li { border-top: 1px solid var(--renglon); }
+.filas a { display: flex; align-items: center; gap: var(--e3); padding: var(--e2) var(--e3); color: inherit; text-decoration: none; border-radius: var(--esquina-chica); }
+.filas a:hover { background: var(--hoja-tenue); }
+.filas__que { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: 14px; line-height: 1.35; }
+.filas__que .suave { font-size: 13px; }
+.panel__bloque .vacio { padding: var(--e5) 0; }
+
+@media (max-width: 1100px) {
+  .cifras { grid-template-columns: 1fr 1fr; }
+  .cifra-hoy:nth-child(3) { border-left: 0; }
+  .cifra-hoy:nth-child(n+3) { border-top: 1px solid var(--renglon); }
+  .panel { grid-template-columns: 1fr; }
+}

@@ -9,15 +9,16 @@ Sistema web de gestión de ventas para ElectroHogar Delgado, una tienda de elect
 | Módulo | Qué resuelve |
 |---|---|
 | Inventario | Productos con su imagen, ingresos de mercadería y ajustes. Cada cambio de stock queda registrado con quién lo hizo |
-| Ventas y reportes | El stock se descuenta en el momento en que se confirma el cobro, y los reportes salen por periodo, producto y cajero |
+| Ventas y reportes | El stock se descuenta en el momento en que se confirma el cobro, y los reportes salen por periodo, producto y cajero. Cada venta tiene su boleta imprimible |
+| Panel | El gerente ve de un vistazo lo cobrado hoy, la semana, lo más vendido y lo que falta pedir |
 
-Lo usan tres roles: gerente, cajero y encargado de inventario. Los clientes no entran al sistema.
+Lo usan tres roles en escalera: el cajero vende, ve sus ventas y consulta el stock; el encargado de inventario hace lo mismo y además registra productos e ingresos; el gerente puede todo lo anterior, ve las ventas de todos y anula. Los clientes no entran al sistema.
 
 ## Tecnología
 
 - Python con Django
 - PostgreSQL
-- Bootstrap para la interfaz
+- CSS propio para la interfaz siguiendo Material Design 3, con Roboto y los iconos Material Symbols de Google
 - Docker para el despliegue
 
 ## Cómo correrlo
@@ -39,11 +40,28 @@ Se entra por `http://127.0.0.1:8000/` y cada usuario cae en la pantalla de su ro
 
 | Usuario | Rol | Entra a |
 |---|---|---|
-| `rdelgado` | Gerente | Ventas del día, con anulación |
+| `rdelgado` | Gerente | Panel de la tienda |
 | `mquispe` | Cajero | Venta |
 | `jflores` | Encargado de inventario | Productos y stock |
 
 Sin variables de entorno usa una base SQLite local. Para PostgreSQL se definen `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST` y `POSTGRES_PORT`. En producción también `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0` y `DJANGO_ALLOWED_HOSTS`.
+
+### Con Docker
+
+Levanta la app y una base PostgreSQL, como en producción:
+
+```
+docker compose up --build
+docker compose exec web python manage.py cargar_demo
+```
+
+Queda en `http://localhost:8000` con los mismos usuarios. `docker compose down` la apaga; con `--volumes` también borra la base. El CI hace lo mismo en cada pull request y entra con la cajera para comprobar que funciona.
+
+### En la nube
+
+La app corre en Render (plan gratis) con la base en Neon. `render.yaml` describe el servicio: se construye desde el `Dockerfile` cada vez que algo llega a `main`. En Render solo se pega a mano `DATABASE_URL`, la cadena de conexión de Neon; la clave secreta la genera Render. Con `CARGAR_DEMO=1` el servicio deja los usuarios de prueba al arrancar.
+
+En el plan gratis el servicio se duerme a los 15 minutos sin visitas y la primera entrada después tarda cerca de un minuto.
 
 ## Entrega continua
 

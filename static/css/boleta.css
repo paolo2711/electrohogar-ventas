@@ -1,0 +1,35 @@
+/* Boleta de venta: una hoja angosta, centrada, que se imprime sin la barra del sistema */
+.boleta { width: min(480px, 100%); margin: 0 auto; padding: var(--e6); position: relative; }
+.boleta__cabeza { text-align: center; padding-bottom: var(--e4); border-bottom: 1px dashed var(--tinta-suave); }
+.boleta__cabeza p { margin: 0; }
+.boleta__tienda { font-family: var(--titulo); font-size: 24px; font-weight: 700; }
+.boleta__numero { margin-top: var(--e3) !important; font-weight: 700; }
+.boleta__sello {
+  display: inline-block; margin-top: var(--e3) !important; padding: 2px var(--e4);
+  border: 3px solid var(--falla); border-radius: var(--esquina-chica);
+  color: var(--falla); font-weight: 700; letter-spacing: .15em; transform: rotate(-6deg);
+}
+
+.boleta__datos { display: grid; gap: var(--e1); margin: var(--e4) 0; }
+.boleta__datos div, .boleta__totales div { display: flex; justify-content: space-between; gap: var(--e3); }
+.boleta dt { color: var(--tinta-suave); font-size: 14px; }
+.boleta dd { margin: 0; }
+
+.boleta__detalle { width: 100%; border-collapse: collapse; font-size: 14px; }
+.boleta__detalle th { text-align: left; font-size: 12px; text-transform: uppercase; color: var(--tinta-suave); padding: var(--e2) 0; border-bottom: 1px solid var(--tinta); }
+.boleta__detalle td { padding: var(--e2) 0; border-bottom: 1px dashed var(--renglon); vertical-align: top; }
+.boleta__detalle .num { text-align: right; white-space: nowrap; font-family: var(--cifra); }
+.boleta__detalle .suave { display: block; font-size: 13px; }
+
+.boleta__totales { display: grid; gap: var(--e1); margin: var(--e4) 0 0; }
+.boleta__total { margin-top: var(--e2); padding-top: var(--e3); border-top: 2px solid var(--tinta); align-items: baseline; }
+.boleta__total dt { font-size: 18px; font-weight: 700; color: var(--tinta); }
+.boleta__total dd { font-size: 28px; font-weight: 700; }
+
+.boleta__pie { margin-top: var(--e5); text-align: center; font-size: 13px; }
+.boleta__pie p { margin: var(--e1) 0; }
+
+@media print {
+  main { padding: 0; }
+  .boleta { border: 0; box-shadow: none; width: 100%; }
+}

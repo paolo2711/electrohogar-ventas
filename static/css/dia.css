@@ -1,34 +1,28 @@
-/* Ventas del día: el resumen y la lista a la izquierda, la copia de la venta elegida a la derecha.
-   La copia reusa el talonario de venta.css. */
-.dia__cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e4); margin-bottom: var(--e5); }
-.dia__cabeza h1::first-letter { text-transform: uppercase; }
-.dia__pasar { display: flex; align-items: center; gap: var(--e2); }
-.dia__pasar .boton--chico { min-height: 40px; font-weight: 400; }
-.dia__pasar > a:not(.boton) { font-size: 14px; color: var(--tinta-suave); margin-left: var(--e2); }
-.campo--fecha { width: auto; min-height: 40px; }
+/* Historial: lista y detalle (M3 "list-detail").
+   Izquierda las ventas del día; derecha la venta elegida o, si no hay, el resumen del día.
+   La hoja de la venta viene de talonario.css. */
+.dia__pasar { display: flex; align-items: center; gap: var(--e1); margin-right: var(--e4); }
+.campo--fecha { width: auto; min-height: 40px; padding: 0 var(--e3); border-color: var(--renglon); }
 
-/* El resumen en una sola línea, como el pie de un cuadre de caja */
-.resumen { display: flex; align-items: flex-end; gap: var(--e7); margin: 0 0 var(--e5); padding-bottom: var(--e4); border-bottom: 1px solid var(--tinta); }
-.resumen dt { font-size: 13px; color: var(--tinta-suave); }
-.resumen dd { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2; }
-.resumen__cobrado dd { font-size: 40px; line-height: 1; }
-.resumen dd .suave { font-size: 16px; font-weight: 400; }
+/* buscador compacto en una fila encima de la lista */
+.dia__buscar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); margin: 0 0 var(--e4); }
+.dia__buscar > .campo { min-height: 40px; width: auto; border-color: var(--renglon); font-size: 14px; }
+.dia__buscar .busqueda { flex: 1; min-width: 220px; }
+.dia__numero { width: 130px !important; }
 
-.porcaja { width: auto; min-width: 360px; margin-bottom: var(--e5); }
-.porcaja caption { text-align: left; font-size: 13px; font-weight: 700; color: var(--tinta-suave); padding-bottom: var(--e2); }
-.porcaja td { height: 40px; }
+/* lo cobrado primero y mas grande */
+.dia__cifras { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--e2) var(--e5); margin: 0 0 var(--e3); color: var(--tinta-suave); font-size: 14px; }
+.dia__cifras strong { color: var(--tinta); font-size: 22px; font-weight: 500; margin-right: var(--e1); }
 
-.tabla tr.elegido td { background: var(--sello-claro); }
-.tachado { text-decoration: line-through; color: var(--tinta-suave); }
-
-.anular { display: grid; gap: var(--e2); }
+.dia__anulada { margin: 0; padding: var(--e3) var(--e5); background: var(--falla-claro); font-size: 14px; }
+.dia__boleta { width: 100%; }
+.anular { margin-top: var(--e3); }
+.anular summary { padding: var(--e2) 0; color: var(--falla); font-size: 14px; font-weight: 500; cursor: pointer; }
+.anular form { display: grid; gap: var(--e2); padding-top: var(--e2); }
 .anular label { margin: 0; }
-.anular__nota { margin: 0; font-size: 13px; }
-.anulada { margin: 0; }
+.anular__nota { margin: var(--e3) 0 0; font-size: 13px; }
+.anular form .anular__nota { margin: 0; }
 .boton--peligro { border-color: var(--falla); color: var(--falla); }
-.boton--peligro:hover { background: var(--falla); color: var(--hoja); border-color: var(--falla); }
+.boton--peligro:hover { background: var(--falla); color: #fff; }
 
-@media (max-width: 700px) {
-  .resumen { flex-wrap: wrap; gap: var(--e5); }
-  .porcaja { width: 100%; min-width: 0; }
-}
+.resumen-dia { padding: var(--e4) var(--e5) var(--e5); overflow-y: auto; display: grid; gap: var(--e5); }

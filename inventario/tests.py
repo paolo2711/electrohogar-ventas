@@ -2,12 +2,13 @@ from decimal import Decimal
 from io import StringIO
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
 from .models import Categoria, MovimientoStock, Producto
-from .roles import CAJERO, rol_de
+from .roles import CAJERO, GERENTE, INVENTARIO, permisos_de, rol_de
 from .servicios import StockInsuficiente, ajustar_a_conteo, registrar_movimiento
 
 
@@ -49,6 +50,45 @@ class MovimientosDeStock(TestCase):
         self.assertEqual(mov.cantidad, -2)
         self.assertIsNone(ajustar_a_conteo(self.producto, 3, self.usuario, 'Otra vez'))
 
+    def test_un_conteo_igual_al_stock_no_registra_ningun_movimiento(self):
+        registrar_movimiento(self.producto, MovimientoStock.INGRESO, 5, self.usuario)
+        self.assertIsNone(ajustar_a_conteo(self.producto, 5, self.usuario, 'Conteo del lunes'))
+        self.producto.refresh_from_db()
+        self.assertEqual(self.producto.stock_actual, 5)
+        self.assertEqual(self.producto.movimientos.count(), 1)
+
+
+class ValidacionDePrecios(TestCase):
+    """El precio y el costo de un producto tienen que tener sentido (#60)."""
+
+    def producto(self, precio, costo):
+        return Producto(
+            codigo='TV-900', nombre='Televisor', marca='LG', modelo='X1',
+            categoria=Categoria.objects.create(nombre='Televisores'),
+            precio_venta=Decimal(precio), costo=Decimal(costo),
+        )
+
+    def test_un_precio_correcto_es_valido(self):
+        self.producto('1000.00', '800.00').full_clean()
+
+    def test_el_precio_puede_ser_igual_al_costo(self):
+        self.producto('500.00', '500.00').full_clean()
+
+    def test_el_precio_en_cero_no_es_valido(self):
+        with self.assertRaises(ValidationError) as e:
+            self.producto('0.00', '0.00').full_clean()
+        self.assertIn('precio_venta', e.exception.message_dict)
+
+    def test_el_costo_negativo_no_es_valido(self):
+        with self.assertRaises(ValidationError) as e:
+            self.producto('100.00', '-5.00').full_clean()
+        self.assertIn('costo', e.exception.message_dict)
+
+    def test_el_precio_no_puede_ser_menor_que_el_costo(self):
+        with self.assertRaises(ValidationError) as e:
+            self.producto('100.00', '150.00').full_clean()
+        self.assertIn('precio_venta', e.exception.message_dict)
+
 
 class CargaDeDemo(TestCase):
     def test_carga_roles_usuarios_y_productos_sin_duplicar(self):
@@ -61,6 +101,19 @@ class CargaDeDemo(TestCase):
         self.assertEqual(rol_de(cajera), CAJERO)
         self.assertTrue(cajera.has_perm('ventas.add_venta'))
         self.assertFalse(cajera.has_perm('inventario.change_producto'))
+
+    def test_cada_rol_puede_lo_del_anterior(self):
+        call_command('cargar_demo', stdout=StringIO())
+        usuarios = get_user_model().objects
+        cajera, encargado, gerente = (usuarios.get(username=u) for u in ('mquispe', 'jflores', 'rdelgado'))
+        self.assertEqual(rol_de(encargado), INVENTARIO)
+        self.assertEqual(rol_de(gerente), GERENTE)
+        for codigo in permisos_de(CAJERO):
+            self.assertTrue(encargado.has_perm(codigo), codigo)
+        for codigo in permisos_de(INVENTARIO):
+            self.assertTrue(gerente.has_perm(codigo), codigo)
+        self.assertFalse(encargado.has_perm('ventas.change_venta'))
+        self.assertFalse(cajera.has_perm('inventario.add_movimientostock'))
 
 
 class PantallaDeInventario(TestCase):
@@ -107,15 +160,33 @@ class PantallaDeInventario(TestCase):
         self.assertEqual(self.stock(self.lavadora), 1)
         self.assertEqual(self.lavadora.movimientos.first().cantidad, -1)
 
-    def test_el_gerente_ve_el_stock_pero_no_registra(self):
+    def test_el_gerente_tambien_registra_lo_que_llega(self):
         self.client.login(username='rdelgado', password='electrohogar2026')
         r = self.client.get(reverse('inventario:productos'), {'p': self.cocina.pk})
+        self.assertContains(r, 'id="registrar"')
+        self.registrar(self.cocina, tipo='ingreso', cantidad=4)
+        self.assertEqual(self.stock(self.cocina), 4)
+
+    def test_el_cajero_consulta_el_stock_pero_no_registra(self):
+        self.client.login(username='mquispe', password='electrohogar2026')
+        r = self.client.get(reverse('inventario:productos'), {'p': self.cocina.pk})
+        self.assertContains(r, 'Kárdex')
         self.assertNotContains(r, 'id="registrar"')
         self.assertEqual(self.registrar(self.cocina, tipo='ingreso', cantidad=4).status_code, 403)
+        self.assertEqual(self.stock(self.cocina), 0)
 
-    def test_el_cajero_no_entra(self):
-        self.client.login(username='mquispe', password='electrohogar2026')
-        r = self.client.get(reverse('inventario:productos'))
-        # Ve la página de la tienda con el camino de vuelta, no un 403 en blanco (#50).
-        self.assertContains(r, 'no es para tu usuario', status_code=403)
-        self.assertContains(r, 'Ir a mi pantalla', status_code=403)
+
+class ConsultasDeProductos(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command('cargar_demo', stdout=StringIO())
+
+    def test_buscar_mira_codigo_nombre_marca_y_modelo(self):
+        for texto in ('PEQ-001', 'licuadora', 'oster', 'BLSTMB'):
+            self.assertIn('PEQ-001', Producto.objects.buscar(texto).values_list('codigo', flat=True), texto)
+
+    def test_una_categoria_sin_productos_activos_no_sale(self):
+        categoria = Producto.objects.get(codigo='PEQ-001').categoria
+        categoria.productos.update(activo=False)
+        self.assertFalse(Producto.objects.activos().filter(categoria=categoria).exists())
+        self.assertNotIn(categoria, Categoria.objects.con_productos())

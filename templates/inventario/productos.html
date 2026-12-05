@@ -1,40 +1,59 @@
 {% extends 'base.html' %}
 {% load static caja %}
 
-{% block titulo %}Productos y stock · ElectroHogar Ventas{% endblock %}
+{% block titulo %}Stock · ElectroHogar Ventas{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{% static 'css/inventario.css' %}">{% endblock %}
+{% block rotulo %}{{ total_activos }} productos a la venta{% endblock %}
+{% block encabezado %}Productos y stock{% endblock %}
+{% block acciones %}
+{% if user.is_staff and perms.inventario.change_producto %}<a class="boton" href="{% url 'admin:inventario_producto_changelist' %}">Productos y precios</a>{% endif %}
+{% endblock %}
 
 {% block contenido %}
 {% url 'inventario:productos' as base %}
-<div class="almacen">
+<div class="dos-paneles">
 
   <section aria-label="Productos">
-    <div class="almacen__cabeza">
-      <nav class="filtro" aria-label="Qué productos ver">
-        <a href="{{ base }}?{% if q %}q={{ q|urlencode }}{% endif %}" {% if ver != 'pedir' %}aria-current="true"{% endif %}>Todos <span class="cifra">{{ total_activos }}</span></a>
-        <a href="{{ base }}?ver=pedir{% if q %}&q={{ q|urlencode }}{% endif %}" {% if ver == 'pedir' %}aria-current="true"{% endif %}>Por pedir <span class="cifra">{{ total_por_pedir }}</span></a>
-      </nav>
-      <form method="get" action="{{ base }}" class="buscar" role="search">
+    <div class="almacen__barra">
+      <form method="get" action="{{ base }}" class="busqueda busqueda--chica" role="search" data-en-vivo="#vistas, #fichas, #resultados">
         {% if ver %}<input type="hidden" name="ver" value="{{ ver }}">{% endif %}
+        {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
+        <span class="icono" aria-hidden="true">search</span>
         <label for="q" class="oculto">Buscar producto</label>
         <input class="campo" id="q" name="q" value="{{ q }}" placeholder="Buscar por código, nombre o marca" autocomplete="off">
       </form>
+      <nav class="segmentos" id="vistas" aria-label="Qué productos ver">
+        <a href="{{ base }}?{% if q %}q={{ q|urlencode }}{% endif %}{% if cat %}&cat={{ cat }}{% endif %}" {% if ver != 'pedir' %}aria-current="true"{% endif %}>Todos <span class="cifra">{{ total_activos }}</span></a>
+        <a href="{{ base }}?ver=pedir{% if q %}&q={{ q|urlencode }}{% endif %}{% if cat %}&cat={{ cat }}{% endif %}" {% if ver == 'pedir' %}aria-current="true"{% endif %}>Por pedir <span class="cifra">{{ total_por_pedir }}</span></a>
+      </nav>
     </div>
 
+    <nav class="fichas" id="fichas" aria-label="Categorías">
+      <a class="ficha" href="{{ base }}?{% if ver %}ver={{ ver }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}" {% if not cat %}aria-current="true"{% endif %}>Todas</a>
+      {% for c in categorias %}
+      <a class="ficha" href="{{ base }}?{% if ver %}ver={{ ver }}&{% endif %}cat={{ c.pk }}{% if q %}&q={{ q|urlencode }}{% endif %}" {% if c.pk == cat %}aria-current="true"{% endif %}>{{ c.nombre }}</a>
+      {% endfor %}
+    </nav>
+
+    <div id="resultados">
     {% if productos %}
-    <table class="tabla">
+    <table class="tabla tabla--elegible">
       <thead>
-        <tr><th>Código</th><th>Producto</th><th>Categoría</th><th class="num">Stock</th><th class="num">Mínimo</th></tr>
+        <tr><th>Producto</th><th>Categoría</th><th class="num">Stock</th><th class="num">Mínimo</th></tr>
       </thead>
       <tbody>
         {% for p in productos %}
         <tr {% if p.pk == producto.pk %}class="elegido" aria-current="true"{% endif %}>
-          <td class="cifra suave">{{ p.codigo }}</td>
-          <td><a class="almacen__ver" href="{{ base }}?{% if ver %}ver={{ ver }}&{% endif %}{% if q %}q={{ q|urlencode }}&{% endif %}p={{ p.pk }}"><strong>{{ p.nombre }}</strong> <span class="suave">{{ p.marca }} {{ p.modelo }}</span></a></td>
+          <td>
+            <a class="almacen__ver producto" href="{{ base }}?{% if ver %}ver={{ ver }}&{% endif %}{% if cat %}cat={{ cat }}&{% endif %}{% if q %}q={{ q|urlencode }}&{% endif %}p={{ p.pk }}">
+              <span class="miniatura">{% if p.imagen %}<img src="{{ p.imagen.url }}" alt="">{% else %}<span class="icono" aria-hidden="true">{{ p.categoria|icono }}</span>{% endif %}</span>
+              <span><strong>{{ p.nombre }}</strong><span class="suave">{{ p.marca }} {{ p.modelo }} · <span class="cifra">{{ p.codigo }}</span></span></span>
+            </a>
+          </td>
           <td class="suave">{{ p.categoria }}</td>
           <td class="num">
-            {% if p.stock_actual == 0 %}<span class="falla">Agotado</span>
-            {% elif p.bajo_minimo %}<span class="aviso">{{ p.stock_actual }}</span>
+            {% if p.stock_actual == 0 %}<span class="insignia insignia--falla">Agotado</span>
+            {% elif p.bajo_minimo %}<span class="insignia insignia--aviso">{{ p.stock_actual }}</span>
             {% else %}{{ p.stock_actual }}{% endif %}
           </td>
           <td class="num suave">{{ p.stock_minimo }}</td>
@@ -43,31 +62,36 @@
       </tbody>
     </table>
     {% elif ver == 'pedir' and not q %}
-    <p class="vacio">Ningún producto está en el mínimo. No hay nada que pedir por ahora.</p>
+    <p class="vacio tarjeta">Ningún producto está en el mínimo. No hay nada que pedir por ahora.</p>
     {% else %}
-    <p class="vacio">No hay productos que coincidan con «{{ q }}».</p>
+    <p class="vacio tarjeta">No hay productos que coincidan con «{{ q }}».</p>
     {% endif %}
-    <p class="almacen__nota suave">Los productos nuevos, los precios y el mínimo se cambian en <a href="{% url 'admin:inventario_producto_changelist' %}">Administración</a>.</p>
+    </div>
   </section>
 
-  <aside class="kardex" aria-label="Kárdex del producto">
+  <aside class="kardex tarjeta panel-lateral" aria-label="Kárdex del producto">
     {% if producto %}
     <header class="kardex__cabeza">
-      <p class="kardex__rotulo suave">Kárdex · <span class="cifra">{{ producto.codigo }}</span></p>
-      <h2>{{ producto.nombre }}</h2>
-      <p class="suave">{{ producto.marca }} {{ producto.modelo }} · {{ producto.categoria }}</p>
-      <dl class="kardex__stock">
-        <div><dt>En almacén</dt><dd class="cifra{% if producto.stock_actual == 0 %} falla{% elif producto.bajo_minimo %} aviso{% endif %}">{{ producto.stock_actual }}</dd></div>
-        <div><dt>Mínimo</dt><dd class="cifra">{{ producto.stock_minimo }}</dd></div>
-      </dl>
-      {% if producto.stock_actual == 0 %}<p class="falla">Agotado. En caja no se puede vender.</p>
-      {% elif producto.bajo_minimo %}<p class="aviso">Llegó al mínimo: toca pedirlo.</p>{% endif %}
+      <div class="kardex__titulo">
+        <p class="suave">Kárdex · <span class="cifra">{{ producto.codigo }}</span></p>
+        <h2>{{ producto.nombre }}</h2>
+        <p class="suave">{{ producto.marca }} {{ producto.modelo }}</p>
+      </div>
+      <a class="boton boton--icono" href="{{ base }}?{% if ver %}ver={{ ver }}&{% endif %}{% if cat %}cat={{ cat }}&{% endif %}{% if q %}q={{ q|urlencode }}{% endif %}" aria-label="Cerrar kárdex" title="Cerrar"><span class="icono" aria-hidden="true">close</span></a>
     </header>
+    <dl class="kardex__stock">
+      <div><dt>En almacén</dt><dd class="cifra{% if producto.stock_actual == 0 %} falla{% elif producto.bajo_minimo %} aviso{% endif %}">{{ producto.stock_actual }}</dd></div>
+      <div><dt>Mínimo</dt><dd class="cifra">{{ producto.stock_minimo }}</dd></div>
+      <div><dt>Precio</dt><dd class="cifra">{{ producto.precio_venta|soles }}</dd></div>
+    </dl>
+    {% if producto.stock_actual == 0 %}<p class="kardex__alerta falla">Agotado: en caja no se puede vender.</p>
+    {% elif producto.bajo_minimo %}<p class="kardex__alerta aviso">Llegó al mínimo, toca pedirlo.</p>{% endif %}
 
+    <div class="kardex__cuerpo">
     {% if puede_registrar %}
     <form method="post" action="{% url 'inventario:movimiento' producto.pk %}?{{ request.GET.urlencode }}" class="kardex__registrar" id="registrar" novalidate>
       {% csrf_token %}
-      <fieldset class="eleccion">
+      <fieldset class="segmentos segmentos--ancho">
         <legend class="oculto">Qué se registra</legend>
         {% for valor, texto in form.fields.tipo.choices %}
         <label><input type="radio" name="tipo" value="{{ valor }}" {% if form.tipo.value == valor %}checked{% endif %}> {{ texto }}</label>
@@ -89,8 +113,8 @@
     </form>
     {% endif %}
 
-    <table class="tabla kardex__movs">
-      <caption class="suave">Últimos movimientos</caption>
+    <table class="tabla tabla--simple kardex__movs">
+      <caption>Últimos movimientos</caption>
       <thead><tr><th>Fecha</th><th>Movimiento</th><th class="num">Entra</th><th class="num">Sale</th><th class="num">Saldo</th></tr></thead>
       <tbody>
         {% for f in kardex %}
@@ -106,12 +130,17 @@
         {% endfor %}
       </tbody>
     </table>
+    </div>
     {% else %}
-    <p class="kardex__vacio suave">Elige un producto de la lista para ver su kárdex y registrar lo que llegó o lo que se contó.</p>
+    <p class="panel-vacio">Elige un producto para ver su kárdex{% if puede_registrar %} y registrar lo que llegó o lo que se contó{% endif %}.</p>
     {% endif %}
   </aside>
 
 </div>
 {% endblock %}
 
-{% block scripts %}<script src="{% static 'js/inventario.js' %}"></script>{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/buscar.js' %}"></script>
+<script src="{% static 'js/inventario.js' %}"></script>
+<script src="{% static 'js/listas.js' %}"></script>
+{% endblock %}
