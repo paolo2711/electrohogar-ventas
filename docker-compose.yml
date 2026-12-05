@@ -1,0 +1,43 @@
+# La aplicación con su base PostgreSQL, igual que en producción pero en tu máquina.
+#   docker compose up --build
+#   docker compose exec web python manage.py cargar_demo   (usuarios y productos de prueba)
+# Y se entra por http://localhost:8000
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: electrohogar
+      POSTGRES_USER: electrohogar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-solo-para-desarrollo}
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U electrohogar -d electrohogar"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-solo-para-desarrollo-no-usar-en-produccion}
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      POSTGRES_DB: electrohogar
+      POSTGRES_USER: electrohogar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-solo-para-desarrollo}
+      POSTGRES_HOST: db
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # la imagen no trae curl; python ya esta
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/entrar/')"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  datos:

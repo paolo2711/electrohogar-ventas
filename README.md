@@ -46,6 +46,17 @@ Se entra por `http://127.0.0.1:8000/` y cada usuario cae en la pantalla de su ro
 
 Sin variables de entorno usa una base SQLite local. Para PostgreSQL se definen `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST` y `POSTGRES_PORT`. En producción también `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0` y `DJANGO_ALLOWED_HOSTS`.
 
+### Con Docker
+
+Levanta la app y una base PostgreSQL, como en producción:
+
+```
+docker compose up --build
+docker compose exec web python manage.py cargar_demo
+```
+
+Queda en `http://localhost:8000` con los mismos usuarios. `docker compose down` la apaga; con `--volumes` también borra la base. El CI hace lo mismo en cada pull request y entra con la cajera para comprobar que funciona.
+
 ### En la nube
 
 La app corre en Render (plan gratis) con la base en Neon. `render.yaml` describe el servicio: se construye desde el `Dockerfile` cada vez que algo llega a `main`. En Render solo se pega a mano `DATABASE_URL`, la cadena de conexión de Neon; la clave secreta la genera Render. Con `CARGAR_DEMO=1` el servicio deja los usuarios de prueba al arrancar.
