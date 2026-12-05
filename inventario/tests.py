@@ -8,7 +8,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .models import Categoria, MovimientoStock, Producto
-from .roles import CAJERO, rol_de
+from .roles import CAJERO, GERENTE, INVENTARIO, permisos_de, rol_de
 from .servicios import StockInsuficiente, ajustar_a_conteo, registrar_movimiento
 
 
@@ -102,6 +102,19 @@ class CargaDeDemo(TestCase):
         self.assertTrue(cajera.has_perm('ventas.add_venta'))
         self.assertFalse(cajera.has_perm('inventario.change_producto'))
 
+    def test_cada_rol_puede_lo_del_anterior(self):
+        call_command('cargar_demo', stdout=StringIO())
+        usuarios = get_user_model().objects
+        cajera, encargado, gerente = (usuarios.get(username=u) for u in ('mquispe', 'jflores', 'rdelgado'))
+        self.assertEqual(rol_de(encargado), INVENTARIO)
+        self.assertEqual(rol_de(gerente), GERENTE)
+        for codigo in permisos_de(CAJERO):
+            self.assertTrue(encargado.has_perm(codigo), codigo)
+        for codigo in permisos_de(INVENTARIO):
+            self.assertTrue(gerente.has_perm(codigo), codigo)
+        self.assertFalse(encargado.has_perm('ventas.change_venta'))
+        self.assertFalse(cajera.has_perm('inventario.add_movimientostock'))
+
 
 class PantallaDeInventario(TestCase):
     """Productos y stock del encargado: filtro por pedir, ingreso y ajuste por conteo."""
@@ -147,15 +160,17 @@ class PantallaDeInventario(TestCase):
         self.assertEqual(self.stock(self.lavadora), 1)
         self.assertEqual(self.lavadora.movimientos.first().cantidad, -1)
 
-    def test_el_gerente_ve_el_stock_pero_no_registra(self):
+    def test_el_gerente_tambien_registra_lo_que_llega(self):
         self.client.login(username='rdelgado', password='electrohogar2026')
         r = self.client.get(reverse('inventario:productos'), {'p': self.cocina.pk})
+        self.assertContains(r, 'id="registrar"')
+        self.registrar(self.cocina, tipo='ingreso', cantidad=4)
+        self.assertEqual(self.stock(self.cocina), 4)
+
+    def test_el_cajero_consulta_el_stock_pero_no_registra(self):
+        self.client.login(username='mquispe', password='electrohogar2026')
+        r = self.client.get(reverse('inventario:productos'), {'p': self.cocina.pk})
+        self.assertContains(r, 'Kárdex')
         self.assertNotContains(r, 'id="registrar"')
         self.assertEqual(self.registrar(self.cocina, tipo='ingreso', cantidad=4).status_code, 403)
-
-    def test_el_cajero_no_entra(self):
-        self.client.login(username='mquispe', password='electrohogar2026')
-        r = self.client.get(reverse('inventario:productos'))
-        # Ve la página de la tienda con el camino de vuelta, no un 403 en blanco (#50).
-        self.assertContains(r, 'no es para tu usuario', status_code=403)
-        self.assertContains(r, 'Ir a mi pantalla', status_code=403)
+        self.assertEqual(self.stock(self.cocina), 0)

@@ -40,7 +40,7 @@ def categorias_con_productos():
             .filter(n__gt=0))
 
 
-@permission_required('ventas.add_venta')
+@permission_required('ventas.add_venta', raise_exception=True)
 def venta(request):
     q = request.GET.get('q', '').strip()
     cat = request.GET.get('cat', '')
@@ -70,7 +70,7 @@ def venta(request):
 
 
 @require_POST
-@permission_required('ventas.add_venta')
+@permission_required('ventas.add_venta', raise_exception=True)
 def agregar(request, producto_id):
     producto = get_object_or_404(Producto, pk=producto_id, activo=True)
     actual = venta_en_curso(request, crear=True)
@@ -88,7 +88,7 @@ def agregar(request, producto_id):
 
 
 @require_POST
-@permission_required('ventas.add_venta')
+@permission_required('ventas.add_venta', raise_exception=True)
 def quitar(request, detalle_id):
     """Resta una unidad; si era la última, saca el producto de la venta."""
     actual = venta_en_curso(request)
@@ -102,7 +102,7 @@ def quitar(request, detalle_id):
 
 
 @require_POST
-@permission_required('ventas.add_venta')
+@permission_required('ventas.add_venta', raise_exception=True)
 def cobrar(request):
     actual = venta_en_curso(request)
     if actual is None:

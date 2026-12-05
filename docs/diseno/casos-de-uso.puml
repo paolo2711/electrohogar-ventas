@@ -5,11 +5,15 @@ skinparam nodesep 16
 skinparam ranksep 60
 
 actor "Usuario" as USU <<abstracto>>
+actor "Cajero" as CAJ
 actor "Encargado de inventario" as INV
 actor "Gerente" as GER
-actor "Cajero" as CAJ
 
 rectangle "ElectroHogar Ventas" {
+  package "Acceso" {
+    usecase "Iniciar sesión" as CU01
+    usecase "Gestionar usuarios" as CU02
+  }
   package "Inventario" {
     usecase "Registrar producto" as CU03
     usecase "Modificar producto" as CU04
@@ -26,29 +30,22 @@ rectangle "ElectroHogar Ventas" {
     usecase "Consultar ventas" as CU13
     usecase "Generar reporte de ventas" as CU14
   }
-  package "Acceso" {
-    usecase "Iniciar sesión" as CU01
-    usecase "Gestionar usuarios" as CU02
-  }
 }
 
-USU <|-- INV
-USU <|-- GER
 USU <|-- CAJ
+CAJ <|-- INV
+INV <|-- GER
 USU --> CU01
 GER --> CU02
 INV --> CU03
 INV --> CU04
 INV --> CU05
 INV --> CU06
-GER --> CU08
 CAJ --> CU08
-INV --> CU08
 INV --> CU09
 CAJ --> CU10
 CAJ --> CU11
 GER --> CU12
-GER --> CU13
 CAJ --> CU13
 GER --> CU14
 CU05 ..> CU07 : <<include>>
