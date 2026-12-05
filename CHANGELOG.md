@@ -24,6 +24,7 @@ Los cambios de cada versión se anotan aquí. Las versiones siguen el formato `M
 
 ### Agregado
 
+- Las simulaciones de `docs/simulaciones/` cubren el flujo final: venta con boleta, agotado y stock insuficiente, el encargado que vende, el panel y la anulación del gerente, y los accesos que se niegan (#78).
 - `docker-compose.yml` con la app y PostgreSQL; el CI lo levanta en cada pull request y entra con la cajera (#75).
 - Despliegue en Render con la base en Neon: `render.yaml`, `DATABASE_URL` con SSL y HTTPS detrás del proxy de Render (#76).
 - Plantillas para reportar errores, proponer tareas y abrir pull requests (#73).

@@ -12,9 +12,8 @@ python docs/simulaciones/simular.py [carpeta_de_las_capturas]
 | E2 | Registro de un producto nuevo en Administración | jflores |
 | E3 | Ingreso de mercadería y kárdex | jflores |
 | E4 | Ajuste por conteo, y el rechazo cuando falta el motivo | jflores |
-| E5 | Venta normal y cobro | mquispe |
+| E5 | Venta, cobro, boleta y la venta en el historial de la cajera | mquispe |
 | E6 | Producto agotado y stock insuficiente | mquispe |
-| E7 | Ventas del día, cuadre por caja y anulación | rdelgado |
-| E8 | Control de acceso: la cajera no entra a las pantallas de otros | mquispe |
-
-La primera vez que se corrió, el E8 mostró que sin permiso salía un "403 Forbidden" en blanco (#50).
+| E7 | El encargado también vende | jflores |
+| E8 | Panel, historial de toda la tienda, búsqueda y anulación | rdelgado |
+| E9 | Control de acceso: lo que la cajera consulta, lo que no, y sin sesión | mquispe |
