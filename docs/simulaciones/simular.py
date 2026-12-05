@@ -5,7 +5,7 @@ Uso, desde la raíz del repositorio:
 
 1. Crea una base SQLite aparte (docs/simulaciones/simulacion.sqlite3), aplica las migraciones
    y carga los datos de prueba con cargar_demo. La base de trabajo no se toca.
-2. Recorre los escenarios E1 a E8 con el cliente de pruebas de Django, como lo haría cada usuario,
+2. Recorre los escenarios E1 a E9 con el cliente de pruebas de Django, como lo haría cada usuario,
    y guarda el HTML de cada pantalla en docs/simulaciones/salida/.
 3. Si encuentra Microsoft Edge, convierte cada pantalla en PNG (1440 x 900).
 
@@ -98,7 +98,7 @@ def escenarios():
     guardar('E4b', enc.post(url, {'tipo': 'ajuste', 'cantidad': '5', 'motivo': 'Conteo del sábado: una caja golpeada'},
                             follow=True), 'Ajuste por conteo: se registra solo la diferencia')
 
-    # E5 Venta normal
+    # E5 Venta normal: la cajera arma la venta, cobra y la sigue viendo con su boleta
     caja = entrar('mquispe')
     refri = Producto.objects.get(codigo='REF-001')
     micro = Producto.objects.get(codigo='MIC-001')
@@ -106,12 +106,14 @@ def escenarios():
     guardar('E5a', caja.get('/venta/?q=refrigeradora'), 'Búsqueda de producto en la pantalla de venta')
     for p in (refri, micro, micro):
         caja.post(f'/venta/agregar/{p.pk}/')
-    guardar('E5b', caja.get('/venta/?q=microondas'), 'Venta armada en el talonario, con el total')
-    guardar('E5c', caja.post('/venta/cobrar/', follow=True), 'Venta cobrada: mensaje con el número y el total')
+    guardar('E5b', caja.get('/venta/?q=microondas'), 'Venta armada con el total y el botón Cobrar')
+    guardar('E5c', caja.post('/venta/cobrar/', follow=True),
+            'Venta cobrada: el aviso trae la boleta y la venta queda en Tus ventas de hoy')
     venta = Venta.objects.filter(estado=Venta.CONFIRMADA).latest('pk')
-    # Una segunda venta del día, para que el resumen del gerente tenga más de una.
+    guardar('E5d', caja.get(f'/ventas/{venta.pk}/boleta/'), 'Boleta de la venta con el IGV separado')
     caja.post(f'/venta/agregar/{licuadora.pk}/')
     caja.post('/venta/cobrar/')
+    guardar('E5e', caja.get(f'/ventas/?v={venta.pk}'), 'Historial de la cajera: solo sus ventas, sin anular')
 
     # E6 Agotado y stock insuficiente
     guardar('E6a', caja.get('/venta/?q=cocina'), 'Producto agotado: no se puede agregar')
@@ -120,17 +122,25 @@ def escenarios():
         caja.post(f'/venta/agregar/{mabe.pk}/')
     guardar('E6b', caja.post(f'/venta/agregar/{mabe.pk}/', {'q': 'mabe'}, follow=True),
             'Se piden más unidades de las que hay: el sistema avisa y no las agrega')
+    for d in Venta.objects.get(cajero__username='mquispe', estado=Venta.REGISTRADA).detalles.all():
+        caja.post(f'/venta/quitar/{d.pk}/', {'todo': '1'})
 
-    # E7 Ventas del día y anulación
+    # E7 El encargado también vende, como cada rol puede lo del anterior
+    enc.post(f'/venta/agregar/{terma.pk}/')
+    guardar('E7a', enc.post('/venta/cobrar/', follow=True), 'El encargado cobra una venta desde su usuario')
+
+    # E8 El gerente: panel, historial de todos, búsqueda y anulación
     ger = entrar('rdelgado')
-    guardar('E7a', ger.get('/ventas/'), 'Ventas del día con lo cobrado y el cuadre por caja')
-    guardar('E7b', ger.get(f'/ventas/?v={venta.pk}'), 'Detalle de la venta elegida')
-    guardar('E7c', ger.post(f'/ventas/{venta.pk}/anular/', {'motivo': 'El cliente cambió de modelo en tienda'},
+    guardar('E8a', ger.get('/panel/'), 'Panel de la tienda con las cifras de hoy')
+    guardar('E8b', ger.get('/ventas/'), 'Historial de la tienda con el cuadre por caja y lo vendido por producto')
+    guardar('E8c', ger.get('/ventas/?producto=microondas'), 'Búsqueda de las ventas que llevaron un microondas')
+    guardar('E8d', ger.post(f'/ventas/{venta.pk}/anular/', {'motivo': 'El cliente cambió de modelo en tienda'},
                             follow=True), 'Venta anulada: sale del total y el stock vuelve')
 
-    # E8 Control de acceso
-    guardar('E8a', caja.get('/productos/'), 'La cajera no puede entrar a Productos y stock')
-    guardar('E8b', caja.get('/ventas/'), 'Ni a las ventas del día')
+    # E9 Control de acceso
+    guardar('E9a', caja.get(f'/productos/?p={terma.pk}'), 'La cajera consulta el stock y el kárdex, pero no registra')
+    guardar('E9b', caja.get('/panel/'), 'La cajera no entra al panel del gerente')
+    guardar('E9c', Client().get('/venta/', follow=True), 'Sin sesión, cualquier pantalla lleva a Entrar')
 
 
 def capturar(destino):
