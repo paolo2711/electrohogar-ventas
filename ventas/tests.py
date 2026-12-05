@@ -172,6 +172,16 @@ class PantallaDeVenta(TestCase):
         # La siguiente venta empieza de cero.
         self.assertContains(self.client.get(reverse('ventas:venta')), 'Venta nueva')
 
+    def test_la_venta_cobrada_queda_en_tus_ventas_de_hoy(self):
+        self.agregar(self.licuadora)
+        self.client.post(reverse('ventas:cobrar'))
+        venta = Venta.objects.get()
+        # Aunque se recargue la pantalla, la venta sigue a la vista con su boleta (#67).
+        r = self.client.get(reverse('ventas:venta'))
+        self.assertEqual(list(r.context['de_hoy']), [venta])
+        self.assertContains(r, reverse('ventas:boleta', args=[venta.pk]))
+        self.assertContains(r, 'Ver todo el historial')
+
     def test_si_otra_caja_se_llevo_la_ultima_unidad_no_se_cobra(self):
         self.agregar(self.refri)
         otra_caja = get_user_model().objects.get(username='rdelgado')
@@ -199,11 +209,12 @@ class VentasDelDia(TestCase):
         self.v2 = self.cobrada(1)
         self.client.login(username='rdelgado', password='electrohogar2026')
 
-    def cobrada(self, cantidad):
-        v = Venta.objects.create(cajero=self.cajera)
+    def cobrada(self, cantidad, cajero=None):
+        cajero = cajero or self.cajera
+        v = Venta.objects.create(cajero=cajero)
         DetalleVenta.objects.create(venta=v, producto=self.licuadora, cantidad=cantidad,
                                     precio_unitario=self.licuadora.precio_venta)
-        return confirmar_venta(v, self.cajera)
+        return confirmar_venta(v, cajero)
 
     def test_muestra_lo_cobrado_hoy_y_el_cuadre_por_caja(self):
         Venta.objects.create(cajero=self.cajera)  # en curso, no cuenta
@@ -255,10 +266,35 @@ class VentasDelDia(TestCase):
         self.v1.refresh_from_db()
         self.assertEqual(self.v1.estado, Venta.CONFIRMADA)
 
-    def test_la_cajera_no_ve_las_ventas_del_dia(self):
+    def test_la_cajera_ve_solo_sus_ventas_y_no_anula(self):
+        de_otro = self.cobrada(1, cajero=get_user_model().objects.get(username='jflores'))
         self.client.login(username='mquispe', password='electrohogar2026')
-        self.assertEqual(self.client.get(reverse('ventas:del_dia')).status_code, 403)
+        r = self.client.get(reverse('ventas:del_dia'))
+        self.assertEqual({v.pk for v in r.context['ventas']}, {self.v1.pk, self.v2.pk})
+        self.assertNotContains(r, 'Cuadre por caja')
+        r = self.client.get(reverse('ventas:del_dia'), {'v': self.v1.pk})
+        self.assertNotContains(r, 'Anular venta')
+        self.assertContains(r, 'Ver e imprimir boleta')
+        self.assertEqual(self.client.get(reverse('ventas:del_dia'), {'v': de_otro.pk}).context['elegida'], None)
         self.assertEqual(self.client.post(reverse('ventas:anular', args=[self.v1.pk]), {'motivo': 'x'}).status_code, 403)
+
+    def test_buscar_por_numero_abre_el_dia_de_esa_venta(self):
+        r = self.client.get(reverse('ventas:del_dia'), {'n': f'{self.v2.pk:04d}'})
+        dia = timezone.localtime(self.v2.fecha).date().isoformat()
+        self.assertRedirects(r, reverse('ventas:del_dia') + f'?dia={dia}&v={self.v2.pk}')
+        r = self.client.get(reverse('ventas:del_dia'), {'n': '9999'}, follow=True)
+        self.assertContains(r, 'No hay una venta N.º 9999')
+
+    def test_el_gerente_filtra_por_cajero_y_por_producto(self):
+        encargado = get_user_model().objects.get(username='jflores')
+        de_otro = self.cobrada(1, cajero=encargado)
+        r = self.client.get(reverse('ventas:del_dia'), {'cajero': encargado.pk})
+        self.assertEqual([v.pk for v in r.context['ventas']], [de_otro.pk])
+        self.assertEqual(len(r.context['ventas']), 1)
+        r = self.client.get(reverse('ventas:del_dia'), {'producto': 'licuadora'})
+        self.assertEqual(len(r.context['ventas']), 3)
+        r = self.client.get(reverse('ventas:del_dia'), {'producto': 'refrigeradora'})
+        self.assertContains(r, 'Ninguna venta de este día coincide')
 
 
 class PanelDelGerente(TestCase):

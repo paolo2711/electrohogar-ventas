@@ -1,16 +1,19 @@
 {% extends 'base.html' %}
 {% load static caja %}
 
-{% block titulo %}Ventas del día · ElectroHogar Ventas{% endblock %}
+{% block titulo %}Historial de ventas · ElectroHogar Ventas{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{% static 'css/venta.css' %}"><link rel="stylesheet" href="{% static 'css/dia.css' %}">{% endblock %}
 
 {% block contenido %}
 {% url 'ventas:del_dia' as base %}
 <div class="caja">
 
-  <section aria-label="Ventas del día">
+  <section aria-label="Historial de ventas">
     <header class="dia__cabeza">
-      <h1>{% if dia == hoy %}Hoy, {% endif %}{{ dia|date:"l j \d\e F" }}</h1>
+      <div>
+        <p class="dia__rotulo suave">{% if todas %}Ventas de la tienda{% else %}Tus ventas{% endif %}</p>
+        <h1>{% if dia == hoy %}Hoy, {% endif %}{{ dia|date:"l j \d\e F" }}</h1>
+      </div>
       <nav class="dia__pasar" aria-label="Cambiar de día">
         <a class="boton boton--chico" href="{{ base }}?dia={{ anterior|date:'Y-m-d' }}"><span class="icono" aria-hidden="true">chevron_left</span> {{ anterior|date:"j M" }}</a>
         <form method="get" action="{{ base }}">
@@ -24,6 +27,29 @@
       </nav>
     </header>
 
+    <form method="get" action="{{ base }}" class="dia__buscar" role="search">
+      <input type="hidden" name="dia" value="{{ dia|date:'Y-m-d' }}">
+      <div>
+        <label for="n">N.º de venta</label>
+        <input class="campo cifra" id="n" name="n" inputmode="numeric" placeholder="0006" autocomplete="off">
+      </div>
+      {% if todas %}
+      <div>
+        <label for="cajero">Cajero</label>
+        <select class="campo" id="cajero" name="cajero">
+          <option value="">Todos</option>
+          {% for u in cajeros %}<option value="{{ u.pk }}" {% if u.pk == cajero %}selected{% endif %}>{{ u.get_full_name|default:u.username }}</option>{% endfor %}
+        </select>
+      </div>
+      {% endif %}
+      <div class="dia__buscar-producto">
+        <label for="producto">Producto</label>
+        <input class="campo" id="producto" name="producto" value="{{ producto }}" placeholder="Nombre, marca o código" autocomplete="off">
+      </div>
+      <button class="boton"><span class="icono" aria-hidden="true">search</span> Buscar</button>
+      {% if filtrando %}<a href="{{ base }}?dia={{ dia|date:'Y-m-d' }}">Quitar filtro</a>{% endif %}
+    </form>
+
     <dl class="resumen">
       <div class="resumen__cobrado"><dt>Cobrado</dt><dd class="cifra">{{ cobrado|soles }}</dd></div>
       <div><dt>Ventas</dt><dd class="cifra">{{ cuantas }}</dd></div>
@@ -31,7 +57,24 @@
     </dl>
 
     {% if ventas %}
-    {% if por_caja %}
+    <table class="tabla">
+      <thead><tr><th>N.º</th><th>Hora</th>{% if todas %}<th>Caja</th>{% endif %}<th class="num">Unid.</th><th class="num">Total</th><th></th></tr></thead>
+      <tbody>
+        {% for v in ventas %}
+        <tr {% if v.pk == elegida.pk %}class="elegido" aria-current="true"{% endif %}>
+          <td class="cifra"><a href="{{ base }}?dia={{ dia|date:'Y-m-d' }}{% if cajero %}&cajero={{ cajero }}{% endif %}{% if producto %}&producto={{ producto|urlencode }}{% endif %}&v={{ v.pk }}">{{ v.pk|stringformat:"04d" }}</a></td>
+          <td class="cifra suave">{{ v.fecha|date:"H:i" }}</td>
+          {% if todas %}<td>{{ v.cajero.first_name|default:v.cajero.username }}</td>{% endif %}
+          <td class="num">{{ v.unidades }}</td>
+          <td class="num{% if v.estado == 'anulada' %} tachado{% endif %}">{{ v.total|soles }}</td>
+          <td>{% if v.estado == 'anulada' %}<span class="insignia insignia--falla">Anulada</span>{% else %}<span class="insignia insignia--bien">Cobrada</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="dia__resumenes">
+    {% if todas and por_caja and not filtrando %}
     <table class="tabla porcaja">
       <caption>Cuadre por caja</caption>
       <thead><tr><th>Cajero</th><th class="num">Ventas</th><th class="num">Cobrado</th></tr></thead>
@@ -43,7 +86,7 @@
     </table>
     {% endif %}
 
-    {% if por_producto %}
+    {% if por_producto and not filtrando %}
     <table class="tabla porcaja">
       <caption>Por producto</caption>
       <thead><tr><th>Producto</th><th class="num">Unid.</th><th class="num">Cobrado</th></tr></thead>
@@ -55,23 +98,9 @@
     </table>
     {% endif %}
 
-    <table class="tabla">
-      <thead><tr><th>N.º</th><th>Hora</th><th>Caja</th><th class="num">Unid.</th><th class="num">Total</th><th></th></tr></thead>
-      <tbody>
-        {% for v in ventas %}
-        <tr {% if v.pk == elegida.pk %}class="elegido" aria-current="true"{% endif %}>
-          <td class="cifra"><a href="{{ base }}?dia={{ dia|date:'Y-m-d' }}&v={{ v.pk }}">{{ v.pk|stringformat:"04d" }}</a></td>
-          <td class="cifra suave">{{ v.fecha|date:"H:i" }}</td>
-          <td>{{ v.cajero.first_name|default:v.cajero.username }}</td>
-          <td class="num">{{ v.unidades }}</td>
-          <td class="num{% if v.estado == 'anulada' %} tachado{% endif %}">{{ v.total|soles }}</td>
-          <td>{% if v.estado == 'anulada' %}<span class="insignia insignia--falla">Anulada</span>{% else %}<span class="insignia insignia--bien">Cobrada</span>{% endif %}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    </div>
     {% else %}
-    <p class="vacio">No hubo ventas cobradas este día.</p>
+    <p class="vacio">{% if filtrando %}Ninguna venta de este día coincide con la búsqueda.{% elif todas %}No hubo ventas cobradas este día.{% else %}No cobraste ventas este día.{% endif %}</p>
     {% endif %}
   </section>
 
@@ -101,7 +130,7 @@
       <p class="dia__boleta"><a class="boton" href="{% url 'ventas:boleta' elegida.pk %}" target="_blank" rel="noopener"><span class="icono" aria-hidden="true">print</span> Ver e imprimir boleta</a></p>
       {% if elegida.estado == 'anulada' %}
       <p class="falla anulada">Anulada por {{ elegida.anulada_por.get_full_name|default:elegida.anulada_por.username }}: {{ elegida.motivo_anulacion }}</p>
-      {% else %}
+      {% elif todas %}
       <form method="post" action="{% url 'ventas:anular' elegida.pk %}" class="anular">
         {% csrf_token %}
         <label for="motivo">Motivo, si hay que anularla</label>
@@ -109,12 +138,14 @@
         <button class="boton boton--peligro">Anular venta</button>
         <p class="suave anular__nota">Los productos vuelven al stock y la venta deja de contar en el total del día.</p>
       </form>
+      {% else %}
+      <p class="suave anular__nota">Si hay que anularla, avísale al gerente.</p>
       {% endif %}
     </footer>
     {% else %}
     <div class="talonario__vacio">
       <p><span class="icono icono--grande" aria-hidden="true">receipt_long</span></p>
-      <p class="suave">Elige una venta de la lista para ver su detalle. Si hay que anularla, se hace desde aquí.</p>
+      <p class="suave">Elige una venta de la lista para ver su detalle y su boleta.{% if todas %} Si hay que anularla, se hace desde aquí.{% endif %}</p>
     </div>
     {% endif %}
   </aside>

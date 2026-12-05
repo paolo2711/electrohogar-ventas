@@ -62,6 +62,7 @@
     {% endif %}
   </section>
 
+  <div class="caja__lado">
   <aside class="talonario tarjeta" aria-label="Venta en curso">
     <header class="talonario__cabeza">
       <h2>{% if venta %}Venta <span class="cifra">N.º {{ venta.pk|stringformat:"04d" }}</span>{% else %}Venta nueva{% endif %}</h2>
@@ -104,6 +105,31 @@
       </form>
     </footer>
   </aside>
+
+  <section class="recientes tarjeta" aria-labelledby="recientes-titulo">
+    <header class="recientes__cabeza">
+      <h2 id="recientes-titulo">Tus ventas de hoy</h2>
+      {% if de_hoy_cuantas %}<span class="suave">{{ de_hoy_cuantas }} · <span class="cifra">{{ de_hoy_cobrado|soles }}</span></span>{% endif %}
+    </header>
+    {% if de_hoy %}
+    <ol class="recientes__lista">
+      {% for v in de_hoy %}
+      <li class="{% if v.estado == 'anulada' %}recientes__anulada{% endif %}">
+        <a class="recientes__venta" href="{% url 'ventas:del_dia' %}?v={{ v.pk }}">
+          <span class="cifra">N.º {{ v.pk|stringformat:"04d" }}</span>
+          <span class="suave cifra">{{ v.fecha|date:"H:i" }} · {{ v.unidades }} u.</span>
+          <span class="cifra recientes__total{% if v.estado == 'anulada' %} tachado{% endif %}">{{ v.total|soles }}</span>
+        </a>
+        <a class="recientes__boleta" href="{% url 'ventas:boleta' v.pk %}" target="_blank" rel="noopener" title="Boleta N.º {{ v.pk|stringformat:'04d' }}" aria-label="Boleta de la venta {{ v.pk|stringformat:'04d' }}"><span class="icono" aria-hidden="true">print</span></a>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="recientes__pie"><a href="{% url 'ventas:del_dia' %}">Ver todo el historial</a></p>
+    {% else %}
+    <p class="recientes__vacio suave">Las ventas que cobres aparecen aquí, con su boleta.</p>
+    {% endif %}
+  </section>
+  </div>
 
 </div>
 {% endblock %}
